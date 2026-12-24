@@ -8,8 +8,9 @@ import numpy as np
 
 from x2pp.names import LEFT_ARM, RIGHT_ARM
 
-REST = {"left": np.array([0.35, 0.25, 0.0, -1.9, 0.0, 0.0, 0.0]),
-        "right": np.array([0.35, -0.25, 0.0, -1.9, 0.0, 0.0, 0.0])}
+# posture branches found by scripts/find_posture.py
+REST = {"left": np.array([-0.40, 0.30, -0.24, -1.27, 0.40, 0.16, -0.46]),
+        "right": np.array([-0.30, -0.40, 0.40, -1.70, -0.90, 0.0, 0.0])}
 
 
 def rot_err(R_target, R):

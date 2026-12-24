@@ -3,7 +3,7 @@ import numpy as np
 
 # point of the hand where the object axis/centre sits when grasped, relative to the IK site, in hand axes
 BOTTLE_IN_PALM = np.array([0.054, 0.0, 0.017])      # x: palm normal, z: along the fingers
-BOX_IN_GRIP = np.array([0.0, 0.0, 0.010])
+BOX_IN_GRIP = np.array([0.0, 0.0, 0.018])
 
 
 def frame(z, y):

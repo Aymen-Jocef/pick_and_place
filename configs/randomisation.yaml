@@ -1,0 +1,19 @@
+# uniform ranges unless "std" is in the name. Justification: docs/assumptions.md
+object_xy: 0.06            # +- [m]
+box_yaw_deg: 30            # +- around scene.box_yaw_deg; +-45 is not reachable with a side grasp
+tray_xy: 0.015             # +- [m]
+home_joint_std: 0.03       # [rad]
+bottle_mass: [0.03, 0.55]
+box_mass: [0.05, 0.30]
+friction: [0.5, 1.2]
+actuator_gain: [0.8, 1.2]
+gravity_comp: [0.9, 1.0]   # fraction of the arm weight compensated by the motion controller
+joint_pos_std: 0.005
+joint_vel_std: 0.05
+pose_pos_std: 0.005        # replaced by the measured AprilTag error, see perception/tag_calibration.py
+pose_rot_std_deg: 3.0
+pose_rate_hz: [10, 30]
+pose_age_s: [0.03, 0.10]
+action_latency_s: [0.02, 0.08]
+camera_pos: 0.005          # +- [m] per axis, constant per episode
+camera_rot_deg: 1.0        # +- per axis, constant per episode

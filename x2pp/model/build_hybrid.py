@@ -145,7 +145,7 @@ def build_robot(cfg):
                  [-.012, 0, -.065])
         add_geom(s.body(f"{side}_wrist_yaw_link"), f"{side}_wrist_col", G.mjGEOM_CAPSULE, [.034, .03], [0, 0, -.05])
     add_geom(base, "right_gripper_col", G.mjGEOM_BOX, [.028, .038, .040], [0, 0, .042])
-    add_geom(torso, "torso_col", G.mjGEOM_BOX, [.10, .11, .17], [-.01, 0, .17])
+    add_geom(torso, "torso_col", G.mjGEOM_BOX, [.10, .11, .14], [-.01, 0, .14])
 
     # --- joints and actuators ------------------------------------------------------------------------
     for j in s.joints:
@@ -238,7 +238,8 @@ def add_scene(s, cfg):
                  cls=(0, 0), group=0, rgba=[.3, .3, .3, 1])
     # tray: 20 x 15 cm inside, thin floor, low rim (mocap only so that it can be re-placed between episodes)
     hx, hy, rim = c["tray_inner"][0] / 2, c["tray_inner"][1] / 2, c["tray_rim"]
-    tray = w.add_body(name="tray", pos=[c["tray"][0], c["tray"][1], dh], mocap=True)
+    tray = w.add_body(name="tray", pos=[c["tray"][0], c["tray"][1], dh], mocap=True,
+                      quat=[np.cos(np.deg2rad(c["tray_yaw_deg"]) / 2), 0, 0, np.sin(np.deg2rad(c["tray_yaw_deg"]) / 2)])
     col = [.2, .45, .75, 1]
     add_geom(tray, "tray_floor", G.mjGEOM_BOX, [hx, hy, .0015], [0, 0, .0015], cls=STATIC, group=0, rgba=col, **fr)
     for i, (a, b, x, y) in enumerate(((hx + .003, 0, .003, hy + .006), (-hx - .003, 0, .003, hy + .006),

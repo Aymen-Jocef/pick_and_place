@@ -123,7 +123,7 @@
               <inertial pos="-0.005434 -0.000683 0.19269" quat="0.992364 -0.0091517 0.122286 0.0132617" mass="10.986" diaginertia="0.131 0.107134 0.0845343"/>
               <geom type="mesh" contype="0" conaffinity="0" group="1" rgba="1 1 1 1" mass="0" mesh="torso_link"/>
               <geom pos="0.08 0 0.27" quat="0.499898 0.5 0.500102 0.5" type="mesh" contype="0" conaffinity="0" group="1" rgba="0 0 0 0.5" mass="0" mesh="agibot"/>
-              <geom name="torso_col" size="0.1 0.11 0.17" pos="-0.01 0 0.17" type="box" conaffinity="2" group="3" mass="0"/>
+              <geom name="torso_col" size="0.1 0.11 0.14" pos="-0.01 0 0.14" type="box" conaffinity="2" group="3" mass="0"/>
               <body name="imu_in_torso_link" pos="-0.0248787 0.00193777 0.107517" gravcomp="1">
                 <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="1 1 1 1" mass="0" mesh="imu_in_torso_link"/>
               </body>

@@ -1,0 +1,9 @@
+arm_velocity: 2.0          # [rad/s], URDF limits are 13 to 15
+hand_velocity: 6.0         # [rad/s], URDF limit 21
+gripper_velocity: 3.0      # normalised units / s
+workspace:                 # hand reference points (palm centre, grip centre), world frame [m]
+  left:  {low: [0.05, -0.16, 0.79], high: [0.60, 0.55, 1.25]}
+  right: {low: [0.05, -0.55, 0.79], high: [0.60, 0.16, 1.25]}
+jump_arm: 0.6              # raw action further than this from the last command [rad] = out of range
+jump_count: 5              # consecutive bad actions before the stop
+obs_sigma: 10.0            # normalised observation larger than this = out of the training range
