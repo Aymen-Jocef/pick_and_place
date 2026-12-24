@@ -17,8 +17,8 @@ Ubuntu 22.04, Python 3.10, no GPU needed.
 ```bash
 make setup        # venv in ~/venvs/x2pp, packages, MuJoCo and rendering checks
 make test         # unit tests (safety filter, observations, IK, replay)
-make eval         # 100 episodes per object with checkpoints/final.onnx, about 1 minute
-make video        # results/video.mp4, from the seeds of the evaluation
+make eval         # 100 episodes per object with checkpoints/final.onnx, under a minute on 8 threads
+make video        # results/video.mp4 (about 3 minutes), from the seeds of the evaluation
 make ros          # policy node and simulated robot over ROS 2 Humble (needs /opt/ros/humble)
 ```
 `make eval` uses fixed seeds; small differences between machines are possible because of floating point.
