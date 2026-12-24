@@ -10,8 +10,8 @@ actuator_gain: [0.8, 1.2]
 gravity_comp: [0.9, 1.0]   # fraction of the arm weight compensated by the motion controller
 joint_pos_std: 0.005
 joint_vel_std: 0.05
-pose_pos_std: 0.005        # replaced by the measured AprilTag error, see perception/tag_calibration.py
-pose_rot_std_deg: 3.0
+pose_pos_std: 0.003       # measured on renders: 2.4 mm (bottle), 0.6 mm (box), worst axis
+pose_rot_std_deg: 1.5      # measured on renders: below 0.2 deg per axis
 pose_rate_hz: [10, 30]
 pose_age_s: [0.03, 0.10]
 action_latency_s: [0.02, 0.08]

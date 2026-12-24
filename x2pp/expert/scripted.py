@@ -50,7 +50,7 @@ class Expert:
         Rrel, prel = self.rel
         tray = env.params["tray"]
         if env.obj == "bottle":
-            psi, goal = -0.7, np.array([tray[0] - 0.02, tray[1] + 0.022, env.desk_z + 0.004 + dz])
+            psi, goal = -0.7, np.array([tray[0] - 0.012, tray[1] + 0.006, env.desk_z + 0.004 + dz])
             Rsite = left_rot(psi, TILT["bottle"])
         else:
             psi, goal = 0.45, np.array([tray[0] + 0.012, tray[1] - 0.008, env.desk_z + 0.004 + dz])

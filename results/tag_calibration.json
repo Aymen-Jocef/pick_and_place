@@ -1,0 +1,48 @@
+{
+ "bottle": {
+  "frames": 155,
+  "visible_model": 0.8451612903225807,
+  "detected_when_visible": 0.9694656488549618,
+  "detected_when_not": 9,
+  "pos_mean_mm": [
+   -0.6,
+   -0.41,
+   -0.07
+  ],
+  "pos_std_mm": [
+   2.38,
+   1.32,
+   1.25
+  ],
+  "pos_p95_mm": 7.21,
+  "rot_std_deg": [
+   0.11,
+   0.19,
+   0.01
+  ],
+  "rot_p95_deg": 0.54
+ },
+ "box": {
+  "frames": 134,
+  "visible_model": 0.9402985074626866,
+  "detected_when_visible": 0.9126984126984127,
+  "detected_when_not": 0,
+  "pos_mean_mm": [
+   0.22,
+   -0.01,
+   -0.22
+  ],
+  "pos_std_mm": [
+   0.63,
+   0.22,
+   0.47
+  ],
+  "pos_p95_mm": 1.19,
+  "rot_std_deg": [
+   0.07,
+   0.14,
+   0.04
+  ],
+  "rot_p95_deg": 0.15
+ }
+}

@@ -1,0 +1,9 @@
+chunk: 20
+batch: 512
+lr: 5.0e-4
+weight_decay: 1.0e-4
+val_fraction: 0.05
+obs_noise: 0.02            # extra noise on normalised observations
+prev_action_drop: 0.3      # probability of hiding the previous action (limits the copycat problem)
+mlp: {width: 768, depth: 3}
+act: {d: 192, heads: 6, enc: 3, dec: 3}

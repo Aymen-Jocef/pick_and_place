@@ -1,0 +1,20 @@
+# Journal (problem, cause, fix)
+
+All entries 24 December 2026 unless noted.
+
+| # | Problem | Cause | Fix |
+|---|---|---|---|
+| 1 | No CUDA | The laptop runs the open `nouveau` driver; the NVIDIA driver is not installed, and installing it changes the system | Training on CPU (small policies) |
+| 2 | `python3 -m venv` unavailable | `python3-venv` is not installed and needs sudo | venv made with the standalone `virtualenv.pyz` |
+| 3 | `right_shoulder_pitch_link` could not be attached: repeated name `agibot` | Both URDFs carry the same mesh assets | Remove unused assets from each side before attaching |
+| 4 | Saved XML did not load: `empty class name` | MjSpec keeps an empty nested default class after an attach with an empty prefix | Removed when saving; the builder reloads the file as a check |
+| 5 | OmniPicker fingertips turn by 57 degrees when opening | In the URDF the outer links of the four-bar linkage are `fixed`, and mimic covers only the cranks | Two coupled slides with the URDF pads, 120 mm stroke, 30 N |
+| 6 | Thumb blocked in the hand test | At the test pose the thumb touched the desk | Test with raised forearms |
+| 7 | Reachability 0 % everywhere | The robot-only model had the pelvis at z = 0 | Pelvis height set in the robot builder |
+| 8 | Box pushed over at the start and at the retreat | Rest pose too close to the box; straight-back retreat pushes the wrist into the torso | New rest pose; vertical insertion and retreat |
+| 9 | Arms stuck during the pre-grasp | Differential IK in a local minimum at joint limits (wrist pitch is only +-30 degrees) | One posture branch per arm used as null-space target; pre-grasp in joint space |
+| 10 | Box could not be placed parallel to the tray | Gripper direction below 0.4 rad is not reachable near the body midline | Tray turned by 17 degrees, box placed at 0.45 rad |
+| 11 | Box yaw of +-45 degrees not reachable | Same limit, checked over the whole zone | Range +-30 degrees around 25 degrees |
+| 12 | Tag never visible | The torso collision box contained the head camera | Lower torso box |
+| 13 | Expert dropped from 98 % to 45 % with action noise | The expert used its own noisy command as reference, so the noise became a random walk | Reference = clean command; labels lead back to the nominal path |
+| 14 | pytest crashed on ROS plugins | ROS 2 adds itself to `PYTHONPATH` | `PYTHONPATH` cleared in the Makefile |
