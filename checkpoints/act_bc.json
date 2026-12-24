@@ -1,0 +1,27 @@
+{
+ "kind": "act",
+ "parameters": 2995418,
+ "chunk": 20,
+ "data": [
+  "data/demos.npz"
+ ],
+ "episodes": 2895,
+ "history": [
+  {
+   "step": 864,
+   "minutes": 12.5,
+   "train": 0.04752080107107758,
+   "val": 0.03864263743162155,
+   "bottle": 0.86,
+   "box": 0.44
+  },
+  {
+   "step": 1724,
+   "minutes": 25.0,
+   "train": 0.0376018431968987,
+   "val": 0.033398862928152084,
+   "bottle": 0.96,
+   "box": 0.52
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "source": "checkpoints/mlp_bc.pt",
+ "kind": "mlp",
+ "parameters": 4011016,
+ "max_action_difference": 2.442890693621358e-07,
+ "cpu_ms_median": 1.529,
+ "cpu_ms_p99": 2.065,
+ "note": "one thread of the development laptop; not measured on Orin NX"
+}
