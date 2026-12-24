@@ -7,7 +7,7 @@ VENV ?= $(HOME)/venvs/x2pp
 PY := $(VENV)/bin/python
 POLICY ?= checkpoints/final.onnx
 
-.PHONY: setup third_party model test demos train eval ablation video ros
+.PHONY: view setup third_party model test demos train eval ablation video ros
 
 setup:                      ## venv, packages and MuJoCo checks
 	test -x $(PY) || (curl -sSLo /tmp/virtualenv.pyz https://bootstrap.pypa.io/virtualenv.pyz && python3 /tmp/virtualenv.pyz $(VENV))
@@ -34,6 +34,9 @@ train:                      ## all training runs of the report
 
 eval:                       ## 100 unseen episodes per object
 	$(PY) -m x2pp.eval.evaluate --policy $(POLICY) -n 100 --out results/final.json
+
+view:                       ## live window, close it to stop
+	env -u MUJOCO_GL $(PY) scripts/view.py $(ARGS)
 
 video:
 	$(PY) scripts/make_video.py

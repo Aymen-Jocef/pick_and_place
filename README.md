@@ -18,6 +18,7 @@ Ubuntu 22.04, Python 3.10, no GPU needed.
 make setup        # venv in ~/venvs/x2pp, packages, MuJoCo and rendering checks
 make test         # unit tests (safety filter, observations, IK, replay)
 make eval         # 100 episodes per object with checkpoints/final.onnx, under a minute on 8 threads
+make view         # watch the policy live in the MuJoCo window
 make video        # results/video.mp4 (about 3 minutes), from the seeds of the evaluation
 make ros          # policy node and simulated robot over ROS 2 Humble (needs /opt/ros/humble)
 ```
