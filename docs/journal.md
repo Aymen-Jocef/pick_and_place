@@ -20,5 +20,6 @@ All entries 24 December 2026 unless noted.
 | 14 | pytest crashed on ROS plugins | ROS 2 adds itself to `PYTHONPATH` | `PYTHONPATH` cleared in the Makefile |
 | 15 | Box resting on the tray rim (6 of 10 box failures of the first policy) | The expert's goal was 11 mm off centre across the narrow side | Goal centred; box data collected again (80 % to 90 %) |
 | 16 | Safety stops on the box | Five of six re-run episodes also failed without the stop: the box was tilted by a pad, or the jaws closed on nothing. The stop was right | Thresholds unchanged; two DAgger rounds on the insertion (90 % to 95 % on development seeds) |
-| 17 | The transformer was worse than the MLP on the box (64 %) | Only 1724 updates in 25 minutes on CPU, against 6000 in 8 minutes for the MLP | Longer run, see the report |
+| 17 | The transformer was worse than the MLP on the box (64 %) | Only 1724 updates in 25 minutes on CPU, against 6000 in 8 minutes for the MLP | Longer run (75 min, 5162 updates): 99 bottle, 85 box. Still below the MLP after 8 min (99, 90), so the MLP is kept |
 | 18 | The two failures of the final evaluation | The camera calibration error moves the measured box by 5 to 12 mm; one pad lands on the top edge of the box, 10 mm of margin per side is not enough | Not fixed. Next step: better calibration, or a second look from close |
+| 19 | Ablations, 100 development episodes per object (bottle / box) | Reference MLP 99 / 90. Geometry-only randomisation 96 / 77. No chunking 77 / 0 | Both kept in the method. One training run each, so small differences mean little |

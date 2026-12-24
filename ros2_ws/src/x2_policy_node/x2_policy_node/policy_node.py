@@ -106,6 +106,9 @@ def main():
         rclpy.spin(n)
     except (KeyboardInterrupt, rclpy.executors.ExternalShutdownException):
         pass
+    except Exception:
+        if rclpy.ok():   # Ctrl-C can invalidate the context during a publish; anything else is a real error
+            raise
     if n.inf:
         print(f"policy node: {len(n.inf)} inferences, median {1e3 * np.median(n.inf):.2f} ms, p99 {1e3 * np.percentile(n.inf, 99):.2f} ms")
     n.destroy_node()

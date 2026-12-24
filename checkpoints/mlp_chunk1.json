@@ -1,0 +1,27 @@
+{
+ "kind": "mlp",
+ "parameters": 3631130,
+ "chunk": 1,
+ "data": [
+  "data/demos.npz"
+ ],
+ "episodes": 2895,
+ "history": [
+  {
+   "step": 3394,
+   "minutes": 4.0,
+   "train": 0.02064213767647743,
+   "val": 0.011675411486066878,
+   "bottle": 0.68,
+   "box": 0.0
+  },
+  {
+   "step": 6776,
+   "minutes": 8.0,
+   "train": 0.01590649601072073,
+   "val": 0.00986712344456464,
+   "bottle": 0.18,
+   "box": 0.0
+  }
+ ]
+}

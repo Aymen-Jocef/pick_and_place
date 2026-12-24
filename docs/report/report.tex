@@ -1,0 +1,134 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern,microtype,graphicx,booktabs,tabularx,enumitem,titlesec}
+\usepackage[margin=2cm]{geometry}\usepackage[hidelinks]{hyperref}
+\setlist{nosep,leftmargin=1.3em}\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
+\titlespacing*{\section}{0pt}{9pt}{3pt}\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\input{numbers}
+\title{\vspace{-1.6cm}Learned pick and place for the AgiBot X2 Ultra in MuJoCo\vspace{-.3cm}}
+\author{Aymen}\date{December 2026\vspace{-.5cm}}
+\begin{document}\maketitle
+
+\textbf{Summary.} A small neural network controls an X2 Ultra with an OmniHand on the left and an OmniPicker on the right. It picks a 50\,cl bottle (left) or a 10\,cm box (right) and places it in a 20\,$\times$\,15\,cm tray. It is trained by imitation of a scripted expert in randomised scenes, and uses only signals that exist on the robot. On 100 new randomised episodes per object it succeeds in \textbf{100/100} (bottle) and \textbf{98/100} (box). Everything was done in simulation; nothing was tested on a real robot. The main risk for transfer is camera calibration: with twice the assumed error, the box drops to 33/40.
+
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{scene.png}
+\caption{Left: wrap grasp with the OmniHand. Middle: box grasp with the OmniPicker. Right: view of the head camera, with the tag36h11 tag on the box.}\end{figure}
+
+\section{Task and choices}
+I chose task A, pick and place. The two objects use the two different hands. The badge was left out because a thin object with a flexible lanyard is hard to simulate honestly.
+
+\textbf{Method.} Imitation learning with \emph{action chunking}~[1]: the network predicts the next 20 actions, and overlapping predictions are averaged. The demonstrations come from a scripted expert that knows the true state of the simulation. Alternatives:
+\begin{itemize}
+\item \emph{Reinforcement learning (PPO, SAC).} No demonstrations needed, but reward design and exploration with a dexterous hand cost too much on one laptop CPU.
+\item \emph{Diffusion policy~[2].} Good when several solutions exist. Here the expert always solves the task in the same way, so slower training and inference bring little.
+\item \emph{Large pretrained models ($\pi_0$, GR00T, Octo).} Too heavy for this machine, and difficult to run on an Orin NX.
+\end{itemize}
+\textbf{What is learned:} approach, grasp and its timing, transport, placement and release. \textbf{What is not:} the object identity and the choice of arm (given as input), tag detection, and the safety filter. Inverse kinematics is used only to make demonstrations.
+
+\section{Robot model}
+A script joins AgiBot's two official URDFs (v1.4.0): left arm and OmniHand from one, right arm and OmniPicker from the other. Joint limits, masses, inertias and arm torque limits come from the URDF, and a check compares them after conversion. The total mass is 45.2\,kg (vendor: about 45\,kg). Legs, waist and head are locked. Four points needed a decision:
+\begin{itemize}
+\item \textbf{OmniHand coupling.} The six coupled joints are rebuilt as equality constraints with the URDF ratios.
+\item \textbf{OmniHand torque.} The URDF gives 33.5\,Nm per finger joint, which is not physical. I use 0.36\,Nm, equal to the vendor limit of about 5\,N at the fingertip.
+\item \textbf{OmniPicker linkage.} In the URDF the outer links of the linkage are fixed, so the fingertips turn by 57$^\circ$ when the gripper opens. I replaced the linkage by two coupled sliding jaws with the original pad size, 120\,mm stroke and 30\,N.
+\item \textbf{Collision shapes.} Fingers and palm use the simple shapes of the URDF; arms use capsules.
+\end{itemize}
+Physics runs at 600\,Hz with elliptic friction cones. Objects move \emph{only through contact}: the model has no weld, and a test checks this. Over 80 audited episodes the largest penetration was 1.8\,mm and the largest contact force 42\,N.
+
+\textbf{Reachability} decided the layout. The wrist pitch range is only $\pm30^\circ$, so both hands grasp from the side. The study gave a 0.75\,m desk, one arm posture per side, a tray turned by 17$^\circ$ towards the right arm, and a box yaw range of $\pm30^\circ$. A range of $\pm45^\circ$ cannot be reached over the whole area.
+
+\section{Observations and actions}
+\begin{table}[h]\centering\small
+\begin{tabularx}{\linewidth}{lrX}\toprule
+\textbf{Observation} & \textbf{Size} & \textbf{Source on the robot}\\\midrule
+Arm joint positions, velocities & 14 + 14 & joint states\\
+OmniHand positions, OmniPicker position & 10 + 1 & end effector state\\
+Object pose (position, 6D rotation) & 9 & AprilTag seen by the head camera, last value held when hidden\\
+Object identity, tray position & 2 + 3 & tag number; tray measured once at the start\\
+Previous action & 26 & policy\\\midrule
+\textbf{Action} (26 values) && 14 arm targets (rad), 10 OmniHand positions (rad), OmniPicker position and effort (0 to 1)\\\bottomrule
+\end{tabularx}\end{table}
+
+The policy runs at \textbf{30\,Hz}. Its targets are interpolated and sent at \textbf{50\,Hz}, the rate recommended by AimDK. A unit test checks that the observation does not change when only the true object pose, mass or friction change.
+
+\textbf{Safety filter}, between the policy and the motors: joint limits, arm speed limit of 2\,rad/s (the URDF allows 13 to 15), and a workspace box for each hand. If the output is not finite, jumps, or the observation is far outside the training data, the filter latches a stop: the arms hold their position and the hands open.
+
+\section{Demonstrations and training}
+\textbf{Expert.} A state machine with Cartesian waypoints and damped least squares IK: pre-grasp, approach, close, lift, transfer, lower, open, retreat. It succeeds in 95 to 97\,\% of fully randomised episodes, including added action noise.
+
+\textbf{Data.} 2895 successful demonstrations (about 506\,000 training steps). Smooth noise is added to the \emph{executed} action, while the \emph{clean} action is stored, so the data shows how to recover. The network is a residual MLP with 4.0\,M parameters, trained with an L1 loss. In 30\,\% of the samples the previous action is hidden, so the network cannot simply copy it.
+
+\textbf{DAgger~[3].} Most remaining failures came from inserting the box between the jaws. In two extra rounds the policy drives for a random time, then the expert takes over and its correction is stored (2058 more episodes).
+
+Checkpoints were chosen by closed-loop success on validation seeds, not by loss. Design decisions used a second set of \emph{development} seeds. The final evaluation used a third set, run once with the frozen policy.
+
+\section{Measures for the transfer to the robot}
+\begin{table}[h]\centering\small
+\begin{tabularx}{\linewidth}{llX}\toprule
+\textbf{Parameter} & \textbf{Range} & \textbf{Reason}\\\midrule
+Object position; tray & $\pm6$\,cm; $\pm1.5$\,cm & reach and camera view; placement by a person\\
+Yaw & any (bottle), $\pm30^\circ$ (box) & reach of the right arm\\
+Mass & 30 to 550\,g; 50 to 300\,g & empty to full bottle, with matching centre of mass; test statement\\
+Friction & 0.5 to 1.2 & rubber or plastic on PET and cardboard\\
+Actuator gains; arm weight compensation & $\pm20\,\%$; 90 to 100\,\% & controller not known\\
+Object pose noise & 3\,mm, 1.5$^\circ$ & above the error measured with a real tag detector on 289 rendered images (at most 2.4\,mm and 0.2$^\circ$ per axis)\\
+Pose rate; age & 10 to 30\,Hz; 30 to 100\,ms & camera and detection time\\
+Command latency & 20 to 80\,ms & 50\,Hz topic and transport\\
+Camera pose, constant per episode & $\pm5$\,mm, $\pm1^\circ$ per axis & error left after a hand-eye calibration\\
+Joint noise & 0.005\,rad, 0.05\,rad/s & encoder and zero offset\\\bottomrule
+\end{tabularx}\end{table}
+The camera range is smaller than my first idea ($\pm1$\,cm, $\pm2^\circ$). That error can move the measured box by up to 3\,cm, while the gripper has 10\,mm of margin on each side.
+
+\section{Results}
+\begin{table}[h]\centering\small
+\begin{tabular}{lcc}\toprule
+Final evaluation, 100 new episodes per object & \textbf{Bottle, OmniHand} & \textbf{Box, OmniPicker}\\\midrule
+Success (95\,\% Wilson interval) & \textbf{100/100} (96 to 100\,\%) & \textbf{98/100} (93 to 99\,\%)\\
+Failures & none & 1 missed grasp, 1 safety stop\\
+Mean time of a success & 6.2\,s & 5.5\,s\\
+Mean distance between object and tray edge & 26\,mm & 14\,mm\\
+Highest arm torque (limit) & 10.5\,Nm, shoulder (60) & 11.0\,Nm, elbow (36)\\
+Highest wrist pitch torque (limit) & 1.5\,Nm (6) & 4.8\,Nm (6)\\
+Heaviest object placed; largest arm extension & 0.53\,kg; 0.51\,m & 0.30\,kg; 0.51\,m\\\bottomrule
+\end{tabular}\end{table}
+
+An episode counts as a success when the whole base of the object is inside the tray, upright within 10$^\circ$, still, and no longer touched by the robot for 0.5\,s. The load stays below the 1\,kg payload given for the arm. Arm extension is measured from the shoulder to the centre of the hand. The ONNX policy takes 0.9\,ms per step on one laptop CPU thread (99th percentile 1.5\,ms), against a period of 33\,ms. \emph{It was not timed on an Orin NX.}
+
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{results.pdf}
+\caption{Left: training variants, 100 episodes per object on development seeds. Right: the final policy in conditions it was not trained for, 40 episodes per object.}\end{figure}
+
+\textbf{Training variants.} DAgger raised the box from \bcX\ to \dtwoX\ out of 100. The other variants use demonstrations only and are compared with the first MLP (\bcB\ and \bcX), with the same training time of 8 minutes unless stated:
+\begin{itemize}
+\item \emph{Randomisation.} With demonstrations that vary only the geometry, without physics or sensor randomisation, the policy reaches \norandB\ (bottle) and \norandX\ (box) in the fully randomised test. The box needs the precision, so it loses most.
+\item \emph{Chunking.} Predicting one action at a time gives \oneB\ and \oneX. Most box failures are missed grasps.
+\item \emph{Transformer.} It reaches \actB\ and \actX\ after 75 minutes, so it brought no gain here. It was still improving, and a GPU could change this result.
+\end{itemize}
+Each variant was trained once, so differences of a few points mean little.
+
+\textbf{Failure analysis.} I traced both failed episodes, and the cause is the same. The constant camera error shifts the measured box by about 12\,mm in one case and 9\,mm in the other. One gripper pad then lands on the top edge of the box and tilts it. In the first case the safety filter stops the robot; in the second the policy keeps trying until the time limit. The bottle is probably more tolerant because the open hand leaves more room around it.
+
+\textbf{Stress test.} Slower commands, low friction, weak actuators and three times the pose noise change little. Camera calibration is different: the box falls to 33/40 with twice the assumed error and 24/40 with four times. Random noise is averaged over time, but a constant error is not.
+
+\section{Problems and fixes}
+\begin{itemize}
+\item \textbf{IK stuck at joint limits.} The small wrist range creates local minima. Fix: a search for one posture per arm that serves all poses, used as a secondary IK task.
+\item \textbf{Noise broke the expert (98\,\% to 45\,\%).} It used its own noisy command as reference, so the error grew at each step. Fix: keep a clean reference.
+\item \textbf{Box left on the tray rim.} The policy had learned a mistake of my expert, whose target was 11\,mm off centre. Correcting it raised the box from 80 to 90\,\%.
+\item \textbf{Safety stops.} I first suspected false alarms. In five of six episodes that I ran again without the stop, the task failed anyway, so I kept the limits and improved the policy.
+\end{itemize}
+The complete list is in \texttt{docs/journal.md}, and values that I had to assume are in \texttt{docs/assumptions.md}.
+
+\section{Limits and next steps}
+\begin{itemize}
+\item \textbf{Mixed hands in AimDK.} \texttt{UpperBodyCommandArray} has a single hand mode for both sides, and I found no documented way to combine a dexterous left hand with a claw on the right. The ROS~2 node was tested in real time against the simulation (one episode per object) with standard messages; the AimDK channel is only a stub.
+\item \textbf{Simulated perception.} The policy receives tag poses with modelled errors, not detections from images. The bottle needs a small flat tag on its cap.
+\item \textbf{Assumed values.} Controller gains, camera field of view, and weight compensation must be measured on the robot. The bottle is rigid, and the water does not move.
+\item \textbf{Fixed base.} The effect of the arm motion on balance was not simulated.
+\item \textbf{A stop opens the hands,} as asked, so a carried object falls. Lowering it first would be better.
+\item \textbf{Next:} measure the calibration error on the robot, correct it with a tag on the wrist, then test with an empty bottle.
+\end{itemize}
+
+\textbf{Mine and reused.} Reused: AgiBot's URDF and meshes (Mulan PSL v2), MuJoCo, PyTorch and pupil-apriltags. The rest of the code was written for this project with the help of an AI assistant (Claude Code); no code was copied from the papers below.
+
+{\small\sloppy\textbf{References.} [1] Zhao et al., \emph{Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware} (ACT), arXiv:2304.13705. [2] Chi et al., \emph{Diffusion Policy}, arXiv:2303.04137. [3] Ross et al., \emph{A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning} (DAgger), arXiv:1011.0686. [4] Tobin et al., \emph{Domain Randomization}, arXiv:1703.06907.\par}
+\end{document}
+

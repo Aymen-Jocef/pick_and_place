@@ -24,7 +24,7 @@ make ros          # policy node and simulated robot over ROS 2 Humble (needs /op
 `make eval` uses fixed seeds; small differences between machines are possible because of floating point.
 
 From scratch: `make model` (clones the official URDF and rebuilds `assets/robot`), `make demos` (about 8 min), `make train` (about 3 h, CPU).
-`make setup` needs `curl`; ROS needs `rclpy`, `sensor_msgs` and `geometry_msgs`. Off-screen rendering uses EGL; if it fails, set `MUJOCO_GL=osmesa`.
+`make setup` needs `curl`; ROS needs `rclpy`, `sensor_msgs` and `geometry_msgs`. Off-screen rendering uses EGL (OSMesa did not work on the development machine).
 
 ## How it works
 

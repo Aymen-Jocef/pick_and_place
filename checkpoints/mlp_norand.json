@@ -1,0 +1,27 @@
+{
+ "kind": "mlp",
+ "parameters": 4011016,
+ "chunk": 20,
+ "data": [
+  "data/demos_norand.npz"
+ ],
+ "episodes": 2901,
+ "history": [
+  {
+   "step": 3091,
+   "minutes": 4.0,
+   "train": 0.032857983745634554,
+   "val": 0.02520699705928564,
+   "bottle": 0.9,
+   "box": 0.66
+  },
+  {
+   "step": 6217,
+   "minutes": 8.0,
+   "train": 0.027522035744041204,
+   "val": 0.0236403145827353,
+   "bottle": 0.9,
+   "box": 0.76
+  }
+ ]
+}
