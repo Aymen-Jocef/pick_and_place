@@ -1,0 +1,54 @@
+{
+ "ppo": {
+  "success": 95,
+  "n": 100,
+  "force_successes_p50_p95_max": [
+   91.8939,
+   191.2527,
+   225.1517
+  ],
+  "tilt_successes_p50_p95_max": [
+   15.3563,
+   21.5757,
+   25.5929
+  ],
+  "speed_successes_p50_p95_max": [
+   1.0929,
+   1.2943,
+   1.4488
+  ],
+  "change_successes_p50_p95_max": [
+   0.0257,
+   0.0269,
+   0.0274
+  ],
+  "clamp_left_mean": 0.62,
+  "clamp_right_mean": 41.8
+ },
+ "imitation": {
+  "success": 95,
+  "n": 100,
+  "force_successes_p50_p95_max": [
+   10.0789,
+   24.0367,
+   49.6605
+  ],
+  "tilt_successes_p50_p95_max": [
+   1.9523,
+   10.0242,
+   14.8101
+  ],
+  "speed_successes_p50_p95_max": [
+   0.324,
+   0.5547,
+   0.6165
+  ],
+  "change_successes_p50_p95_max": [
+   0.0093,
+   0.0116,
+   0.013
+  ],
+  "clamp_left_mean": 0.0,
+  "clamp_right_mean": 0.0
+ }
+}

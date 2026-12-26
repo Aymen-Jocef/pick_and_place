@@ -1,0 +1,28 @@
+# PPO for the bottle with the OmniHand, no demonstrations. Changing net sizes or adding observations invalidates old checkpoints.
+object: bottle
+arm_step: 0.04             # rad per policy step = 1.2 rad/s; the box used 0.06
+start_at_rest: 1
+workers: 4                 # 8 gives only 3 % more steps per second on 4 cores
+horizon: 2048              # policy steps per worker and iteration
+gamma: 0.995               # box: 0.99; a longer horizon rewards speed less
+lam: 0.95
+clip: 0.2
+epochs: 5
+minibatch: 2048
+lr: 3.0e-4                 # start value, then adapted to keep the KL near target_kl
+target_kl: 0.012
+entropy: 0.001
+init_std: 0.5
+actor: [256, 256]
+critic: [512, 256]
+max_steps: 60.0e+6
+max_hours: 10.0            # training time, summed over restarts
+checkpoint_every: 5        # iterations
+eval_every: 750000         # environment steps between full-randomisation validations
+eval_n: 50
+eval_start: 500000         # bottle validation seeds used for imitation
+reward:                    # weights of the stages; r = Phi(s') - Phi(s)
+  {reach: 2.0, grasp: 1.0, lift: 2.0, move: 3.0, place: 1.0, release: 2.0, success: 5.0, failure: -1.0, action_rate: -0.0002, idle_arm: -0.01}
+motion:                    # costs per step, full strength at level 1: force above force_free [N], per 20 N; speed above speed_free [m/s], per 0.5 m/s
+  {force: -0.05, force_free: 20.0, speed: -0.05, speed_free: 0.5, workspace: -0.02}
+curriculum: {start: 0.1, step: 0.1, threshold: 0.7, window: 200}   # share of the randomisation ranges

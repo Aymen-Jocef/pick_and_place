@@ -1,0 +1,46 @@
+{
+ "nominal ranges": {
+  "ppo": "40/40",
+  "imitation": "40/40",
+  "failures": []
+ },
+ "camera error x2 (10 mm, 2 deg)": {
+  "ppo": "40/40",
+  "imitation": "40/40",
+  "failures": []
+ },
+ "camera error x4 (20 mm, 4 deg)": {
+  "ppo": "37/40",
+  "imitation": "35/40",
+  "failures": [
+   "fell off desk",
+   "knocked over",
+   "timeout (still in hand)"
+  ]
+ },
+ "latency 100 to 150 ms": {
+  "ppo": "40/40",
+  "imitation": "40/40",
+  "failures": []
+ },
+ "friction 0.25 to 0.4": {
+  "ppo": "40/40",
+  "imitation": "40/40",
+  "failures": []
+ },
+ "pose noise x3 (9 mm, 4.5 deg)": {
+  "ppo": "40/40",
+  "imitation": "40/40",
+  "failures": []
+ },
+ "arm weight compensation 60 to 80 %": {
+  "ppo": "40/40",
+  "imitation": "40/40",
+  "failures": []
+ },
+ "actuator gains x0.5 to 0.7": {
+  "ppo": "40/40",
+  "imitation": "40/40",
+  "failures": []
+ }
+}

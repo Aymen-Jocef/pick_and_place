@@ -1,0 +1,16 @@
+\section{How it moves}
+A perfect score does not show how the bottle gets there, so 100 development episodes of each method were measured, and the policy was kept running for 2\,s after each success.
+\begin{table}[H]\centering\small
+\begin{tabular}{lcc}\toprule
+Median over 100 development episodes & \textbf{PPO} & \textbf{Imitation}\\\midrule
+Bottle still standing in the tray, untouched, 2\,s after the success & 100/100 & 100/100\\
+Share of the carry without contact between hand and bottle & 1\,\% & 0\,\%\\
+Highest lift above the desk & 83\,mm & 67\,mm\\
+Downward speed of the bottle when it reaches the tray & \textbf{0.55\,m/s} & 0.08\,m/s\\
+Largest movement of a joint of the unused right arm & \textbf{0.48\,rad} & 0.03\,rad\\\bottomrule
+\end{tabular}\end{table}
+\textbf{It is a real grasp.} The bottle is held during the carry, not thrown or pushed, and it stays where it was put.
+
+\textbf{It is still less gentle than imitation.} The bottle lands about seven times faster, a hit that could spill or damage a real object. The motion costs count the force between the hand and the bottle and the speed of the palm above 0.5\,m/s, but not the impact between the bottle and the tray, so the policy had little reason to slow down there. The right arm also moves by about 27$^\circ$ without need. A cost on the landing speed and a stronger one on the unused arm are the next changes to try.
+
+\textbf{Harder conditions.} The stress test of the imitation work was repeated with the same 40 episodes per condition: camera error $\times2$ and $\times4$, latency of 100 to 150\,ms, low friction, pose noise $\times3$, weaker gravity compensation and weaker actuators. PPO succeeds in 40/40 everywhere except with a camera error of 20\,mm and 4$^\circ$: 37/40 (imitation 35/40). With 40 episodes this difference is not significant.

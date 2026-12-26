@@ -1,0 +1,9 @@
+third_party/*
+!third_party/COMMITS.txt
+data/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info
+results/tmp/
+runs/

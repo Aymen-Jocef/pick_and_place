@@ -1,0 +1,79 @@
+{
+ "ppo": {
+  "success": 95,
+  "n": 100,
+  "ci95": [
+   0.888,
+   0.978
+  ],
+  "outcomes": {
+   "success": 95,
+   "safety stop": 2,
+   "timeout (still in hand)": 1,
+   "knocked over": 2
+  },
+  "mean_time_s": 1.99,
+  "place_error_mm": 20.2,
+  "tray_margin_mm": 12.0,
+  "peak_torque_active_Nm": [
+   39.6,
+   42.3,
+   36.0,
+   31.6,
+   27.8,
+   6.0,
+   6.0
+  ],
+  "max_payload_kg": 0.299,
+  "max_reach_m": 0.521,
+  "safety_stops": 3,
+  "velocity_clamps_per_episode": 82.8,
+  "workspace_clamps": 100,
+  "tag_visible": 0.963,
+  "inference_ms": 0.216
+ },
+ "imitation": {
+  "success": 98,
+  "n": 100,
+  "ci95": [
+   0.93,
+   0.994
+  ],
+  "outcomes": {
+   "success": 98,
+   "safety stop": 1,
+   "missed grasp": 1
+  },
+  "mean_time_s": 5.5,
+  "place_error_mm": 11.8,
+  "tray_margin_mm": 14.4,
+  "peak_torque_active_Nm": [
+   9.9,
+   9.1,
+   9.0,
+   11.0,
+   5.5,
+   4.8,
+   2.8
+  ],
+  "max_payload_kg": 0.299,
+  "max_reach_m": 0.514,
+  "safety_stops": 1,
+  "velocity_clamps_per_episode": 16.5,
+  "workspace_clamps": 0,
+  "tag_visible": 0.952,
+  "inference_ms": 2.269
+ },
+ "ppo_steps": 37724160,
+ "ppo_hours": 10.0018,
+ "curriculum_level": 1.0,
+ "last_stages": {
+  "reach": 0.94,
+  "grasp": 0.94,
+  "lift": 0.94,
+  "move": 0.93,
+  "place": 0.93,
+  "release": 0.93
+ },
+ "best_validation": 1.0
+}

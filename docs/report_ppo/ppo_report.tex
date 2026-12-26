@@ -1,0 +1,99 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern,microtype,graphicx,booktabs,tabularx,enumitem,titlesec,amsmath}
+\usepackage[margin=2cm]{geometry}\usepackage[hidelinks]{hyperref}
+\setlist{nosep,leftmargin=1.3em}\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
+\titlespacing*{\section}{0pt}{9pt}{3pt}
+\title{\vspace{-1.6cm}Box pick and place with PPO, without demonstrations\\[2pt]\large AgiBot X2 Ultra in MuJoCo, compared with imitation learning\vspace{-.3cm}}
+\author{Aymen}\date{December 2026\vspace{-.5cm}}
+\begin{document}\maketitle
+
+\textbf{Summary.} My main solution learns from demonstrations made by a scripted expert. This report asks what happens without them: the same robot and task, learned from a reward only, with PPO~[1]. After 10 hours on a laptop CPU, PPO places the box in \textbf{95/100} new randomised episodes; imitation reaches \textbf{98/100} on the same episodes. This difference is too small to rank them. The motion is very different: PPO is almost three times faster, but even in its successful episodes the peak force on the box is typically about 90\,N, against 10\,N for imitation. \textbf{I would not run this PPO policy on a real robot.} All results are in simulation, from one training run.
+
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{episode.png}
+\caption{A successful PPO episode, from the start to the end of the episode (first seed of the final test).}\end{figure}
+
+\section{What is the same, what is different}
+The simulator, the randomisation ranges, the 26 actions, the 79 observations available on the robot, the safety filter, the success test and the test episodes are those of the imitation work, unchanged. An episode is a success when the box is inside the tray, upright, still, and released for 0.5\,s.
+
+\begin{table}[h]\centering\small
+\begin{tabularx}{\linewidth}{lXX}\toprule
+& \textbf{PPO} & \textbf{Imitation}\\\midrule
+Learns from & a reward, 37.7 million steps of trial and error & 2895 demonstrations and 2058 corrections by the expert\\
+Policy network & 2 layers of 256 units, 93\,000 parameters & residual MLP, 4.0 million parameters\\
+Output & 1 action; for the arms, a change of the last target (at most 0.06\,rad) & the next 20 actions, as absolute positions\\
+True simulator state & used by the critic and the reward, in training only & used by the expert, in training only\\\bottomrule
+\end{tabularx}\end{table}
+
+The \emph{critic} estimates how good a situation is and is only needed in training. It therefore also sees 30 true values, such as the exact box pose, contacts, mass and friction. The exported policy never sees them. Predicting a \emph{change} of the arm target keeps random exploration from causing jumps that would trigger the safety stop.
+
+\section{Reward and curriculum}
+A score $\Phi$ measures progress through six stages, and each step pays the change in score, $r=\Phi(s')-\Phi(s)$. Progress pays once, waiting pays nothing, and going back costs.
+
+\begin{table}[h]\centering\small
+\begin{tabularx}{\linewidth}{lrX}\toprule
+\textbf{Stage} & \textbf{Points} & \textbf{What is rewarded}\\\midrule
+Reach & 2 & gripper above the box, jaws parallel to two faces, then down with open jaws\\
+Grasp & 1 & both pads touch the box, with the box between them\\
+Lift; move & 2; 3 & height above the desk; distance and rotation to the tray\\
+Place; release & 1; 2 & lowered into the tray; gripper opened, box free and still\\\midrule
+End of episode & +5; $-1$ & success; failure (box tipped over or fallen, safety stop), which also loses the score\\\bottomrule
+\end{tabularx}\end{table}
+
+Two very small penalties discourage sudden action changes and moving the unused left arm. The reward contains knowledge about the task, such as grasping from above, but no trajectory, no inverse kinematics and no expert action.
+
+\textbf{Curriculum.} Training starts with 10\,\% of every randomisation range. Each time 70\,\% of the last 200 episodes succeed, the range grows by 10 points, up to the full range used for imitation. Validation always uses the full range.
+
+\section{Training}
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{curves.pdf}
+\caption{Left: validation uses 50 episodes per point; the band is its 95\,\% interval. Right: share of training episodes that reach each stage. Dotted line: the reward for opening the gripper is added (6.7 million steps). The drop just after it comes from the curriculum, which makes the task harder.}\end{figure}
+
+Training uses four simulators in parallel on an i5-8300H laptop (four cores), at about 1050 steps per second. A benchmark made beforehand showed that eight processes gave only 3\,\% more. In total the policy practised for about 350 hours of robot time. Validation success first reached 50\,\% after 3.0 hours, 90\,\% after 4.4 and 95\,\% after 8.0. For comparison, the first imitation policy needed about 8 minutes of demonstrations and 8 minutes of training for 90/100 on the development episodes.
+
+\textbf{The reward was the difficult part.} It took three corrections, each found by watching what the policy did:
+\begin{enumerate}
+\item \emph{The robot moved away from the box.} I first used $\gamma\Phi(s')-\Phi(s)$, which is known not to change the best policy~[2]. Before the first success, however, it gives no lasting reason to approach. I removed $\gamma$ and restarted.
+\item \emph{One finger rested on top of the box.} This pose earned 1.7 of the 2 reach points, and leaving it cost points. I separated alignment from descent, added a test that searches the reward for such traps, and restarted.
+\item \emph{The box was placed but never released.} It reached the tray in 92\,\% of training episodes, but opening the gripper takes about nine steps and paid nothing until a finger left the box. Paying for the opening itself raised training success from 0 to 41\,\% within 9 minutes, at the lowest randomisation level. Training continued from the same checkpoint.
+\end{enumerate}
+The two abandoned versions used about 6 million more steps, which are not in the 37.7 million.
+
+\section{Results}
+The policy with the best validation score was frozen, then tested once on the 100 final episodes used for imitation.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{lcc}\toprule
+Final test, box, same 100 episodes & \textbf{PPO} & \textbf{Imitation}\\\midrule
+Success (95\,\% Wilson interval) & \textbf{95/100} (89 to 98\,\%) & \textbf{98/100} (93 to 99\,\%)\\
+Mean time of a success & 2.0\,s & 5.5\,s\\
+Mean distance to the tray centre & 20\,mm & 12\,mm\\
+Peak shoulder pitch torque, median (limit 60\,Nm) & 23\,Nm & 7\,Nm\\
+Episodes where the workspace limit had to act & 100 & 0\\\midrule
+\multicolumn{3}{l}{\emph{Motion in the successful episodes, 100 development episodes (both methods: 95 successes)}}\\
+Peak contact force of the robot on the box: median; maximum & 92\,N; 225\,N & 10\,N; 50\,N\\
+Largest tilt of the box, median & 15$^\circ$ & 2$^\circ$\\
+Highest gripper speed, median & 1.1\,m/s & 0.3\,m/s\\\bottomrule
+\end{tabular}\end{table}
+
+\textbf{Success.} No episode failed for both methods (5 against 2 failures, exact McNemar test $p=0.45$). On the development episodes both reach 95/100. The best validation score was 50/50, which is optimistic because it is the highest of many noisy measurements.
+
+\textbf{Motion.} The reward asks for success, and time is discounted, so PPO moves as fast as the filter allows. It uses the limits of the safety filter as part of its strategy: the workspace limit stops the right arm about 42 times per episode. Imitation has none of this because it copies a calm expert. So the success rate alone would hide the main difference between the two.
+
+\textbf{Grip.} The box is really picked up: in the successful final episodes it is lifted by 117\,mm (median) and put down, not pushed. But the hold is loose. The carry lasts about 0.5\,s, and for about 5\,\% of it (median; at most 20\,\%) nothing touches the box, so it is partly swung into the tray.
+
+\textbf{Failure analysis.} I replayed the five failures, and all start in the same way. Within about the first second, the gripper comes in fast and hits or drags the box before it is aligned, and the box tips. Two episodes then end in a safety stop, and in the other three the policy does not recover before the time limit. Training episodes end when the box falls over, so PPO never practised recovering from it.
+
+\section{Conclusion}
+\begin{itemize}
+\item PPO can learn this task from scratch on a laptop, with a success rate close to imitation.
+\item It replaces the work of writing an expert with the work of designing a reward, and needs far more computing time.
+\item When a scripted expert is available, imitation is the better choice here: quicker to train and much gentler.
+\end{itemize}
+
+\textbf{Limits.} One training run, so another random seed could give a different result. This report covers the box only; the bottle with the dexterous hand has its own report. Contact forces depend on the simulated contact model and were not checked on hardware.
+
+\textbf{Next steps.} (1) Add a cost for contact force, speed and use of the safety filter, then continue training. (2) Repeat with other seeds. (3) Start PPO from the imitation policy, which could keep its calm motion and correct its last failures.
+
+\textbf{Reproduce.} \texttt{scripts/ppo\_pipeline.sh} trains, exports and evaluates; \texttt{scripts/ppo\_motion.py} measures the motion. Details are in \texttt{docs/ppo.md}. The code was written with the help of an AI assistant (Claude Code).
+
+{\small\sloppy\textbf{References.} [1] Schulman et al., \emph{Proximal Policy Optimization Algorithms}, arXiv:1707.06347. [2] Ng, Harada and Russell, \emph{Policy Invariance under Reward Transformations}, ICML 1999.\par}
+\end{document}
