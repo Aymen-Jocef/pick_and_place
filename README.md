@@ -10,22 +10,53 @@ wrap grasp) or a 10 cm box (right gripper) from a desk and places it in a 20 x 1
 
 Simulation only: nothing was tested on a real robot. Report: `docs/report/report.pdf`. Video: `results/video.mp4`.
 
-## Reproduce
+## Run it on your machine
 
-Ubuntu 22.04, Python 3.10, no GPU needed.
+You need Ubuntu 22.04 (the only system tested), Python 3.10, `git`, `make` and `curl`, and about 2 GB of disk space. No GPU, no ROS and no robot
+are needed: the trained policy is in the repository and runs in the MuJoCo simulator.
 
+**1. Get the code**
 ```bash
-make setup        # venv in ~/venvs/x2pp, packages, MuJoCo and rendering checks
-make test         # unit tests (safety filter, observations, IK, replay)
-make eval         # 100 episodes per object with checkpoints/final.onnx, under a minute on 8 threads
-make view         # watch the policy live in the MuJoCo window
+git clone https://github.com/aymen-jocef/pick_and_place.git
+cd pick_and_place
+```
+
+**2. Install** (once). It creates a Python environment in `~/venvs/x2pp`, without `sudo`, and ends with a rendering check.
+```bash
+make setup
+```
+
+**3. Watch the robot.** A window opens; the robot gets new random scenes, bottle and box in turn, until you close it.
+```bash
+make view
+make view ARGS="--object bottle"               # one object only: bottle or box
+make view ARGS="--object box --speed 0.5"      # slow motion
+make view ARGS="--object box --seed 2100000"   # one episode of the final test, repeated
+```
+
+**4. Check the results**
+```bash
+make test         # unit tests, less than a minute
+make eval         # 100 episodes per object, about a minute on 8 threads; writes `results/final.json`
+```
+Expected: bottle 100/100, box 98/100. Small differences between machines are possible because of floating point.
+
+| Problem | Solution |
+|---|---|
+| `make setup` fails at the rendering check (EGL) | `sudo apt install libegl1 libgl1` |
+| `make view` opens no window | it needs a screen; over SSH use `make eval` instead |
+| Another place for the environment | add `VENV=/your/path` to every `make` command |
+
+A second solution, trained with PPO and without demonstrations, is on the
+[`ppo-training`](https://github.com/aymen-jocef/pick_and_place/tree/ppo-training) branch, with its own README.
+
+### More commands
+```bash
 make video        # results/video.mp4 (about 3 minutes), from the seeds of the evaluation
 make ros          # policy node and simulated robot over ROS 2 Humble (needs /opt/ros/humble)
 ```
-`make eval` uses fixed seeds; small differences between machines are possible because of floating point.
-
 From scratch: `make model` (clones the official URDF and rebuilds `assets/robot`), `make demos` (about 8 min), `make train` (about 3 h, CPU).
-`make setup` needs `curl`; ROS needs `rclpy`, `sensor_msgs` and `geometry_msgs`. Off-screen rendering uses EGL (OSMesa did not work on the development machine).
+ROS needs `rclpy`, `sensor_msgs` and `geometry_msgs`. Off-screen rendering uses EGL (OSMesa did not work on the development machine).
 
 ## How it works
 
