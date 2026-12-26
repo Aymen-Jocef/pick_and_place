@@ -133,7 +133,7 @@ End of episode & +5; $-1$ & success; failure (bottle tipped over or fallen, safe
 
 \textbf{{Gentle motion.}} The box policy was successful but rough. Here the arm targets change by at most {cfg['arm_step']}\,rad per step ({30 * cfg['arm_step']:.1f}\,rad/s; the box had 1.8), and each step has a cost when the contact force is above {c['force_free']:.0f}\,N, the palm moves faster than {c['speed_free']}\,m/s, or the workspace limit of the safety filter has to act. The costs start at about a third of their strength and grow with the curriculum. The discount factor is {cfg['gamma']} instead of 0.99, which rewards speed less.
 
-\textbf{{Start.}} The untrained policy keeps the arms still and the hands open, which is the rest position of the robot. No demonstration is used.
+\textbf{{Start.}} The untrained policy keeps the arms still and the hands open, which is the rest position of the robot. No demonstration is used. The appendix lists the observation, the action, the reward formulas and all PPO parameters, and how they were chosen.
 
 \section{{Training}}
 Training ran on four cores of an i5-8300H laptop at about {np.median([r['sps'] for r in rows]):.0f} steps per second. The randomisation reached {100 * last['level']:.0f}\,\% of its full range. {'Validation success first reached ' + ', '.join(reached) + '.' if reached else 'Validation success stayed below 50 %.'.replace('%', chr(92) + '%')} The best validation was {100 * max(v):.0f}\,\%.
@@ -170,6 +170,7 @@ For comparison, the PPO box policy, trained without the gentle-motion costs, had
 \textbf{{Reproduce.}} \texttt{{scripts/ppo\_bottle\_pipeline.sh}} trains, evaluates and builds this report. The code was written with the help of an AI assistant (Claude Code).
 
 {{\small\sloppy\textbf{{Reference.}} [1] Schulman et al., \emph{{Proximal Policy Optimization Algorithms}}, arXiv:1707.06347.\par}}
+\input{{../ppo_settings}}
 \end{{document}}
 """
 extra = HERE / "extra.tex"             # optional hand-written analysis

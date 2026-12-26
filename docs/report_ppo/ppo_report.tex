@@ -1,5 +1,5 @@
 \documentclass[10pt,a4paper]{article}
-\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern,microtype,graphicx,booktabs,tabularx,enumitem,titlesec,amsmath}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern,microtype,graphicx,booktabs,tabularx,enumitem,titlesec,amsmath,float}
 \usepackage[margin=2cm]{geometry}\usepackage[hidelinks]{hyperref}
 \setlist{nosep,leftmargin=1.3em}\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
 \titlespacing*{\section}{0pt}{9pt}{3pt}
@@ -39,7 +39,7 @@ Place; release & 1; 2 & lowered into the tray; gripper opened, box free and stil
 End of episode & +5; $-1$ & success; failure (box tipped over or fallen, safety stop), which also loses the score\\\bottomrule
 \end{tabularx}\end{table}
 
-Two very small penalties discourage sudden action changes and moving the unused left arm. The reward contains knowledge about the task, such as grasping from above, but no trajectory, no inverse kinematics and no expert action.
+Two very small penalties discourage sudden action changes and moving the unused left arm. The reward contains knowledge about the task, such as grasping from above, but no trajectory, no inverse kinematics and no expert action. The appendix lists the observation, the action, the reward formulas and all PPO parameters, and how they were chosen.
 
 \textbf{Curriculum.} Training starts with 10\,\% of every randomisation range. Each time 70\,\% of the last 200 episodes succeed, the range grows by 10 points, up to the full range used for imitation. Validation always uses the full range.
 
@@ -96,4 +96,5 @@ Highest gripper speed, median & 1.1\,m/s & 0.3\,m/s\\\bottomrule
 \textbf{Reproduce.} \texttt{scripts/ppo\_pipeline.sh} trains, exports and evaluates; \texttt{scripts/ppo\_motion.py} measures the motion. Details are in \texttt{docs/ppo.md}. The code was written with the help of an AI assistant (Claude Code).
 
 {\small\sloppy\textbf{References.} [1] Schulman et al., \emph{Proximal Policy Optimization Algorithms}, arXiv:1707.06347. [2] Ng, Harada and Russell, \emph{Policy Invariance under Reward Transformations}, ICML 1999.\par}
+\input{../ppo_settings}
 \end{document}

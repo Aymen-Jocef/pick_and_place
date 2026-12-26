@@ -33,6 +33,8 @@ Third version (the reported run): after 6.7 M steps the policy placed the box in
 nothing was paid until a pad left the box. Since then, a quarter of the release points is paid for opening the gripper in the tray. Training
 continued from the same checkpoint (the policy's own experience, no demonstration), so the steps before the change count in the total.
 
+Exact formulas, observation and action tables, and all PPO parameters with the reason for each: appendix of both reports (`docs/ppo_settings.tex`).
+
 ## Curriculum
 Starts with 10 % of every randomisation range. +10 % each time 70 % of the last 200 training episodes succeed at the current level.
 Validation always uses 100 %.
