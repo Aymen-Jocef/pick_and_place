@@ -13,19 +13,54 @@ Simulation only, one training run per object: nothing was tested on a real robot
 the box is squeezed hard and the bottle lands fast. Reports: [box](docs/report_ppo/ppo_report.pdf), [bottle](docs/report_ppo_bottle/ppo_bottle_report.pdf).
 Method, reward corrections and results in detail: [docs/ppo.md](docs/ppo.md).
 
-## Reproduce
-Ubuntu 22.04, Python 3.10, no GPU needed. `make setup` needs `curl`.
+## Run it on your machine
 
+You need Ubuntu 22.04 (the only system tested), Python 3.10, `git`, `make` and `curl`, and about 2 GB of disk space. No GPU, no ROS and no robot
+are needed: the trained policy is in the repository and runs in the MuJoCo simulator.
+
+**1. Get the code**
 ```bash
-make setup          # venv in ~/venvs/x2pp, packages, MuJoCo and rendering checks
-make test           # simulator, safety filter, reward and export tests
-make eval           # 100 episodes per object with checkpoints/ppo_both.onnx
-make view           # watch both tasks in the MuJoCo window
-make train-bottle   # 10 h in the background: train, evaluate, join, report (make train-box first)
-make train-box      # 10 h in the background
-scripts/status.sh   # progress of the training
+git clone -b ppo-training --single-branch https://github.com/aymen-jocef/pick_and_place.git pick_and_place_ppo
+cd pick_and_place_ppo
 ```
-Do not run two trainings at once: they share the CPU cores. The report scripts read the training log in `runs/`, which is not in the repository.
+
+**2. Install** (once). It creates a Python environment in `~/venvs/x2pp`, without `sudo`, and ends with a rendering check.
+```bash
+make setup
+```
+
+**3. Watch the robot.** A window opens; the robot gets new random scenes, bottle and box in turn, until you close it.
+```bash
+make view
+make view ARGS="--object bottle"               # one object only: bottle or box
+make view ARGS="--object box --speed 0.5"      # slow motion
+make view ARGS="--object box --seed 2100000"   # one episode of the final test, repeated
+```
+
+**4. Check the results**
+```bash
+make test         # unit tests, less than a minute
+make eval         # 100 episodes per object, about a minute on 8 threads; writes `results/eval.json`
+```
+Expected: bottle 100/100, box 95/100. Small differences between machines are possible because of floating point.
+
+| Problem | Solution |
+|---|---|
+| `make setup` fails at the rendering check (EGL) | `sudo apt install libegl1 libgl1` |
+| `make view` opens no window | it needs a screen; over SSH use `make eval` instead |
+| Another place for the environment | add `VENV=/your/path` to every `make` command |
+
+The imitation solution is on the [`main`](https://github.com/aymen-jocef/pick_and_place) branch. Both can use the same environment: if you
+already ran `make setup` there, you can skip step 2.
+
+### Train it again
+```bash
+make train-box      # 10 h in the background: train, evaluate
+make train-bottle   # 10 h in the background, after the box: train, evaluate, join both policies, report (needs LaTeX)
+scripts/status.sh   # progress
+```
+Do not run both at once: they share the CPU cores. After an interruption, the same command continues from the last checkpoint. Training again
+replaces the files in `checkpoints/` and `results/`.
 
 ## How it works
 1. `x2pp/env/sim.py`: simulator with randomised objects, masses, friction, delays and camera errors. The policy sees only signals that exist on the robot.
