@@ -42,7 +42,7 @@ class Expert:
             self.grasp_psi = 0.44
         psi = self.grasp_psi + (yaw - self.grasp_psi + np.pi / 4) % (np.pi / 2) - np.pi / 4
         Rs = right_rot(psi, TILT["box"], FLIP)
-        return site_pos(p + np.array([0, 0, 0.060]), Rs, BOX_IN_GRIP), Rs, np.array([0, 0, -1.0])     # from above
+        return site_pos(p + np.array([0, 0, 0.052]), Rs, BOX_IN_GRIP), Rs, np.array([0, 0, -1.0])     # from above
 
     def place_pose(self, dz):
         """Site pose that puts the grasped object at its place in the tray, dz above the tray floor."""
@@ -121,8 +121,8 @@ class Expert:
         elif ph == "approach" and ((ep < 0.008 and er < 0.08) or self.count > 60):
             self._next()
         elif ph == "close":
-            closed = (env.d.qpos[env.hand_q][[4, 5, 7]].min() > 0.35) if env.obj == "bottle" else (env.d.qpos[env.jaw_q] < 0.054)
-            if self.count > (22 if env.obj == "bottle" else 16) and closed:
+            closed = (env.d.qpos[env.hand_q][[4, 5, 7]].min() > 0.35) if env.obj == "bottle" else (env.d.qpos[env.jaw_q] > -0.8)
+            if self.count > 22 and closed:
                 self._next()
         elif ph == "lift" and x[2] - self.lift_from[0][2] > 0.055:
             self._next()
@@ -130,7 +130,7 @@ class Expert:
             self._next()
         elif ph == "lower" and ((ep < 0.006) or (self.count > 25 and p[2] < env.desk_z + 0.0045)):
             self._next()
-        elif ph == "open" and self.count > 14:
+        elif ph == "open" and self.count > (14 if env.obj == "bottle" else 24):
             self._next()
         elif ph == "retreat" and ep < 0.02:
             self._next()
@@ -168,8 +168,8 @@ class Expert:
         out[:14] = env.home
         out[7 * side:7 * side + 7] = q_new
         out[14:24], out[24], out[25] = HAND_OPEN, 1.0, 0.5
-        rate = 0.08 if env.obj == "bottle" else 0.12
-        self.grip = np.clip(self.grip + (rate if holding else -0.15), 0, 1)
+        up, down = (0.08, 0.15) if env.obj == "bottle" else (0.05, 0.05)       # OmniPicker: 0.7 s to open or close
+        self.grip = np.clip(self.grip + (up if holding else -down), 0, 1)
         if env.obj == "bottle":
             out[14:24] = HAND_OPEN + self.grip * (HAND_CLOSED - HAND_OPEN)
         else:

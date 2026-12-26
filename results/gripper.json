@@ -1,0 +1,71 @@
+{
+ "stroke_mm": 128.2,
+ "largest_error_against_geometry": {
+  "mm": 0.87,
+  "deg": 1.16
+ },
+ "box_centre_132mm": {
+  "force_N": {
+   "narrow": 29.7,
+   "wide": 29.7
+  },
+  "crank": 0.572,
+  "contact": [
+   "heel_narrow",
+   "heel_wide",
+   "pad_narrow",
+   "pad_wide",
+   "slope_narrow",
+   "slope_wide"
+  ],
+  "overlap_at_start_mm": -0.0
+ },
+ "box_centre_140mm": {
+  "force_N": {
+   "narrow": 29.5,
+   "wide": 29.5
+  },
+  "crank": 0.572,
+  "contact": [
+   "heel_narrow",
+   "heel_wide",
+   "loop_narrow",
+   "loop_wide",
+   "pad_narrow",
+   "pad_wide",
+   "slope_narrow",
+   "slope_wide"
+  ],
+  "overlap_at_start_mm": -0.0
+ },
+ "box_centre_148mm": {
+  "force_N": {
+   "narrow": 27.6,
+   "wide": 27.6
+  },
+  "crank": 0.556,
+  "contact": [
+   "heel_narrow",
+   "heel_wide",
+   "pad_narrow",
+   "pad_wide",
+   "slope_narrow",
+   "slope_wide"
+  ],
+  "overlap_at_start_mm": -0.0
+ },
+ "box_centre_156mm": {
+  "force_N": {
+   "narrow": 19.6,
+   "wide": 18.5
+  },
+  "crank": 0.457,
+  "contact": [
+   "heel_narrow",
+   "heel_wide",
+   "slope_narrow",
+   "slope_wide"
+  ],
+  "overlap_at_start_mm": -0.0
+ }
+}

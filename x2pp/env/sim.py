@@ -11,7 +11,7 @@ import mujoco
 import numpy as np
 import yaml
 
-from x2pp.names import ARMS, HAND, JAW, JAW_STROKE
+from x2pp.names import ARMS, HAND, JAW, JAW_OPEN
 from x2pp.safety.filter import SafetyFilter
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -62,9 +62,10 @@ class PickPlaceEnv:
         self.jaw_q = m.joint(JAW).qposadr[0]
         r = m.actuator_ctrlrange
         self.act_lo, self.act_hi = np.r_[r[:24, 0], 0, 0], np.r_[r[:24, 1], 1, 1]
-        self.jaw_act, self.max_force = m.actuator(JAW).id, self.cfg["gripper"]["max_force"]
+        self.jaw_act, self.max_force = m.actuator(JAW).id, self.cfg["gripper"]["max_torque"]
         self.nom = dict(gain=m.actuator_gainprm.copy(), bias=m.actuator_biasprm.copy(), gc=m.body_gravcomp.copy(),
                         fr=m.geom_friction.copy())
+        self.grip_q, self.grip_open = self._open_gripper()
         self.sites = [m.site("palm_site").id, m.site("grip_site").id]
         self.cam = m.camera("head_rgbd").id
         self.robot_geoms = np.array([m.geom_contype[g] == 1 for g in range(m.ngeom)])
@@ -72,6 +73,16 @@ class PickPlaceEnv:
         self.tag_h = {"bottle": sc["bottle_height"], "box": sc["box_size"]}
         self.safety = SafetyFilter(self.safety_cfg, self.act_lo, self.act_hi, self.hand_fk, HAND_OPEN)
         self.on_physics = None      # optional callback(env), e.g. video
+
+    def _open_gripper(self):
+        """Joint positions of the opened OmniPicker linkage (closed loops: found once by opening it in simulation)."""
+        m, d = self.m, mujoco.MjData(self.m)
+        q = np.array([m.jnt_qposadr[j] for j in range(m.njnt) if m.joint(j).name == JAW or m.joint(j).name.startswith("R_hand_")])
+        d.qpos[self.arm_q] = d.ctrl[:14] = HOME
+        d.ctrl[self.jaw_act] = JAW_OPEN
+        for _ in range(900):
+            mujoco.mj_step(m, d)
+        return q, d.qpos[q].copy()
 
     # ---- kinematics ------------------------------------------------------------------------------------------------
     def hand_fk(self, q14):
@@ -118,7 +129,7 @@ class PickPlaceEnv:
         q = HOME + on * rng.normal(0, c["home_joint_std"], 14)
         q = np.clip(q, self.act_lo[:14] + .02, self.act_hi[:14] - .02)
         d.qpos[self.arm_q], d.qpos[self.hand_q] = q, HAND_OPEN
-        d.qpos[self.jaw_q] = d.qpos[m.joint("R_jaw2_joint").qposadr[0]] = JAW_STROKE
+        d.qpos[self.grip_q] = self.grip_open
         for o in OBJECTS:
             j = d.joint(o + "_free")
             if o == self.obj:
@@ -175,7 +186,7 @@ class PickPlaceEnv:
 
     def _apply(self, cmd):
         self.d.ctrl[:24] = cmd[:24]
-        self.d.ctrl[self.jaw_act] = cmd[24] * JAW_STROKE
+        self.d.ctrl[self.jaw_act] = cmd[24] * JAW_OPEN
         f = max(cmd[25], 0.03) * self.max_force
         self.m.actuator_forcerange[self.jaw_act] = [-f, f]
 
@@ -288,6 +299,6 @@ class PickPlaceEnv:
         q = d.qpos[self.arm_q] + on * rng.normal(0, c["joint_pos_std"], 14)
         dq = d.qvel[self.arm_v] + on * rng.normal(0, c["joint_vel_std"], 14)
         h = d.qpos[self.hand_q] + on * rng.normal(0, c["joint_pos_std"], 10)
-        g = d.qpos[self.jaw_q] / JAW_STROKE + on * rng.normal(0, 0.005)
+        g = d.qpos[self.jaw_q] / JAW_OPEN + on * rng.normal(0, 0.005)
         oid = [1.0, 0.0] if self.obj == "bottle" else [0.0, 1.0]
         return np.r_[q, dq, h, g, self.pose_meas, oid, self.tray_meas - self.base, self.action].astype(np.float32)

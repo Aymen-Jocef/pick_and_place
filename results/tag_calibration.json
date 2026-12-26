@@ -1,48 +1,48 @@
 {
  "bottle": {
-  "frames": 155,
-  "visible_model": 0.8451612903225807,
-  "detected_when_visible": 0.9694656488549618,
+  "frames": 198,
+  "visible_model": 0.8383838383838383,
+  "detected_when_visible": 0.9518072289156626,
   "detected_when_not": 9,
   "pos_mean_mm": [
-   -0.6,
-   -0.41,
-   -0.07
+   -0.78,
+   -0.42,
+   0.0
   ],
   "pos_std_mm": [
-   2.38,
-   1.32,
-   1.25
+   2.02,
+   1.2,
+   1.11
   ],
-  "pos_p95_mm": 7.21,
+  "pos_p95_mm": 6.28,
   "rot_std_deg": [
-   0.11,
-   0.19,
+   0.13,
+   0.14,
    0.01
   ],
-  "rot_p95_deg": 0.54
+  "rot_p95_deg": 0.5
  },
  "box": {
-  "frames": 134,
-  "visible_model": 0.9402985074626866,
-  "detected_when_visible": 0.9126984126984127,
+  "frames": 185,
+  "visible_model": 0.9783783783783784,
+  "detected_when_visible": 0.9281767955801105,
   "detected_when_not": 0,
   "pos_mean_mm": [
-   0.22,
-   -0.01,
+   0.11,
+   0.12,
    -0.22
   ],
   "pos_std_mm": [
-   0.63,
-   0.22,
-   0.47
+   0.94,
+   0.33,
+   0.8
   ],
-  "pos_p95_mm": 1.19,
+  "pos_p95_mm": 2.19,
   "rot_std_deg": [
    0.07,
-   0.14,
-   0.04
+   0.19,
+   0.06
   ],
-  "rot_p95_deg": 0.15
+  "rot_p95_deg": 0.28
  }
 }

@@ -6,6 +6,7 @@ ARMS = LEFT_ARM + RIGHT_ARM
 # OmniHand command order (10 active joints)
 HAND = [f"L_{j}_joint" for j in ("thumb_roll", "thumb_abad", "thumb_mcp", "index_abad", "index_pip",
                                  "middle_pip", "ring_abad", "ring_pip", "pinky_abad", "pinky_pip")]
-JAW = "R_jaw_joint"          # main slide of the simplified OmniPicker
-JAW2 = "R_jaw2_joint"        # coupled slide
-JAW_STROKE = 0.060           # per jaw [m]; both together 120 mm
+# OmniPicker: one motor turns the crank of the narrow finger, a gear pair turns the crank of the wide finger the other way
+JAW = "right_claw_joint"     # revolute, 0 = closed, -1 rad = open (URDF limits)
+JAW2 = "R_hand_wide1_joint"
+JAW_OPEN = -1.0              # crank angle when open [rad]

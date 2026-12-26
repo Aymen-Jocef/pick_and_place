@@ -1,6 +1,6 @@
 arm_velocity: 2.0          # [rad/s], URDF limits are 13 to 15
 hand_velocity: 6.0         # [rad/s], URDF limit 21
-gripper_velocity: 3.0      # normalised units / s
+gripper_velocity: 1.5      # normalised units / s; vendor: 0.7 s to open or close
 workspace:                 # hand reference points (palm centre, grip centre), world frame [m]
   left:  {low: [0.05, -0.16, 0.79], high: [0.60, 0.55, 1.25]}
   right: {low: [0.05, -0.55, 0.79], high: [0.60, 0.16, 1.25]}

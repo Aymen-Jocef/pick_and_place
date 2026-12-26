@@ -89,11 +89,40 @@ def test_observation_is_deployable(env):
 
 
 def test_no_shortcut_in_model(env):
-    """No weld and no mocap on the objects: they can only move through contact."""
+    """No constraint and no mocap on the objects: they can only move through contact. Constraints exist only inside the two hands."""
     import mujoco
-    assert not np.any(env.m.eq_type == mujoco.mjtEq.mjEQ_WELD) and not np.any(env.m.eq_type == mujoco.mjtEq.mjEQ_CONNECT)
+    m = env.m
+    for k in range(m.neq):
+        if m.eq_type[k] == mujoco.mjtEq.mjEQ_JOINT:
+            bodies = [m.jnt_bodyid[j] for j in (m.eq_obj1id[k], m.eq_obj2id[k])]
+        else:
+            assert m.eq_type[k] == mujoco.mjtEq.mjEQ_CONNECT
+            bodies = [m.eq_obj1id[k], m.eq_obj2id[k]]
+        assert all(m.body(b).name.startswith(("L_", "R_hand_")) for b in bodies)
     for o in ("bottle", "box"):
-        assert env.m.body(o).mocapid[0] == -1
+        assert m.body(o).mocapid[0] == -1
+
+
+def test_gripper_is_the_urdf_linkage(env):
+    """Revolute joints only, driven by the URDF joint, closed loops stay closed and the opening follows the four-bar geometry."""
+    import mujoco
+    m, d = env.m, mujoco.MjData(env.m)
+    joints = [m.joint(j) for j in range(m.njnt) if m.joint(j).name.startswith(("right_claw", "R_hand_"))]
+    assert len(joints) == 8 and all(j.type[0] == mujoco.mjtJoint.mjJNT_HINGE for j in joints)
+    assert np.allclose(m.joint("right_claw_joint").range, [-1, 0])
+    env.reset(0, "bottle")
+    gap = lambda e: np.linalg.norm(e.d.geom("pad_narrow").xpos - e.d.geom("pad_wide").xpos)
+    wide = gap(env)
+    for i in range(2):
+        a, b = m.equality(("R_narrow_loop", "R_wide_loop")[i]).id, env.d
+        p = b.xpos[m.eq_obj1id[a]] + b.xmat[m.eq_obj1id[a]].reshape(3, 3) @ m.eq_data[a, :3]
+        q = b.xpos[m.eq_obj2id[a]] + b.xmat[m.eq_obj2id[a]].reshape(3, 3) @ m.eq_data[a, 3:6]
+        assert np.linalg.norm(p - q) < 5e-4
+    act = env.action.copy()
+    act[24] = 0
+    for _ in range(45):
+        env.step(act)
+    assert wide > 0.11 and gap(env) < 0.012
 
 
 def test_box_symmetry():
@@ -110,8 +139,8 @@ def test_replaying_expert_actions_succeeds(env, obj):
     env.reset(5, obj)
     ex, act, log = Expert(env), env.action, []
     while not env.done():
-        act = ex.act(act)
-        log.append(act.astype(np.float32))
+        act = ex.act(act).astype(np.float32)
+        log.append(act)
         env.step(act)
     assert env.success()
     env.reset(5, obj)

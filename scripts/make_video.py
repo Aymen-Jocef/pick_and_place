@@ -73,7 +73,7 @@ def main():
     out = ROOT / "results/video.mp4"
     n = 0
     with imageio.get_writer(out, fps=FPS, codec="libx264", quality=7, macro_block_size=8) as wr:
-        card(wr, [("AgiBot X2 Ultra: learned pick and place in MuJoCo", 1.2), ("OmniHand (left) wraps a 50 cl bottle, OmniPicker (right) grips a 10 cm box", .8),
+        card(wr, [("AgiBot X2 Ultra: learned pick and place in MuJoCo", 1.2), ("OmniHand (left) wraps a 50 cl bottle, OmniPicker (right) grips an 8 cm box", .8),
                   ("Learned action-chunking policy. Input: joint states and simulated tag poses", .8), ("Every scene is randomised. Contact only, no attachment", .8)], 5)
         for o in ("bottle", "box"):
             good = [e for e in eps if e["obj"] == o and e["ok"]]
