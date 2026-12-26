@@ -8,3 +8,4 @@ __pycache__/
 results/tmp/
 runs/
 results/eval.json
+MUJOCO_LOG.TXT

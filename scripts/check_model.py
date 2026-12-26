@@ -8,7 +8,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from x2pp.model.build_hybrid import SRC, urdf_info
-from x2pp.names import ARMS, HAND, JAW, JAW2, JAW_STROKE
+from x2pp.names import ARMS, HAND, JAW, JAW2, JAW_OPEN
 
 HOME_L = [0.1, 0.25, 0.0, -2.0, 0.0, 0.0, 0.0]     # forearms raised so that the hands are clear of the desk
 
@@ -35,7 +35,7 @@ def main():
         mujoco.mj_resetData(m, d)
         d.qpos[ids] = q
         d.ctrl[:14] = q
-        d.ctrl[24] = JAW_STROKE
+        d.ctrl[24] = JAW_OPEN
         mujoco.mj_forward(m, d)
 
     reset()

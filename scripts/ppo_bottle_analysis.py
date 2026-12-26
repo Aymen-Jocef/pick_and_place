@@ -18,7 +18,7 @@ POLICIES = {"ppo": "checkpoints/ppo_bottle.onnx"}
 
 def episode(a):
     name, seed = a
-    env, pol = PickPlaceEnv(), PolicyRunner.load(ROOT / POLICIES[name])
+    env, pol = PickPlaceEnv(), PolicyRunner.load(ROOT / POLICIES.get(name, name))
     env.safety.obs_mean, env.safety.obs_std = pol.n["obs_mean"], pol.n["obs_std"]
     obs = env.reset(seed, "bottle")
     body, f, log, home = env.obj_body["bottle"], np.zeros(6), [], env.d.qpos[env.arm_q[7:]].copy()
@@ -61,14 +61,14 @@ def episode(a):
                       penetration_mm=float(1000 * depth.max()), right_arm_rad=right[0])
 
 
+def summarise(r):
+    return {k: {w: sum(x[k] == w for x in r) for w in ("before lift", "carrying", "in tray")} if "when" in k else
+            sum(x[k] for x in r) if isinstance(r[0][k], bool) else [round(float(q), 3) for q in np.percentile([x[k] for x in r], (50, 95, 100))] for k in r[0]}
+
+
 if __name__ == "__main__":
     with get_context("spawn").Pool(7) as pool:
-        rows = pool.map(episode, [(n, 600000 + i) for n in POLICIES for i in range(100)], chunksize=2)
-    out = {}
-    for n in POLICIES:
-        r = [x for k, x in rows if k == n]
-        out[n] = {k: {w: sum(x[k] == w for x in r) for w in ("before lift", "carrying", "in tray")} if "when" in k else
-                  sum(x[k] for x in r) if isinstance(r[0][k], bool) else [round(float(q), 3) for q in np.percentile([x[k] for x in r], (50, 95, 100))] for k in r[0]}
+        out = dict(ppo=summarise([r for _, r in pool.map(episode, [("ppo", 600000 + i) for i in range(100)], chunksize=2)]))
     out["imitation"] = json.loads((ROOT / "results/imitation_reference.json").read_text())["bottle_analysis"]
     (ROOT / "results/ppo_bottle_analysis.json").write_text(json.dumps(out, indent=1))
     for k in out["ppo"]:

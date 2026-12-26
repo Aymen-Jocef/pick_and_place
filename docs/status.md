@@ -1,27 +1,31 @@
 # Status
 
-**Nothing is running.** Both PPO jobs ended with exit code 0.
+**Why everything is being redone (27 December 2026):** the OmniPicker was modelled with two sliding jaws. In AgiBot's URDF it opens with a
+**revolute** joint, and each finger is a closed linkage. Branch `revolute-gripper` (in this project and in `../x2-pick-place`) has the real linkage and
+an 8 cm box, because the real pads close flat only up to about 88 mm. The old state is on `ppo-release` here and on `main` there.
 
-| Job | Ended | Final seeds | Imitation | Report |
-|---|---|---|---|---|
-| `ppo` (box) | 25 December 2026, 11:15 | 95/100 | 98/100 | `docs/report_ppo/ppo_report.pdf` |
-| `ppo_bottle` | 26 December 2026, 09:51 | 100/100 | 100/100 | `docs/report_ppo_bottle/ppo_bottle_report.pdf` |
+## Jobs, one after the other
+| Job | Folder | What | Time |
+|---|---|---|---|
+| `imitation` | `../x2-pick-place` | demonstrations, training, DAgger, evaluation, video, ablations | about 3.5 h, started 26 December 23:58 |
+| `ppo_box` | here | waits for `imitation`, then trains the box with gentle-motion costs, evaluates, joins it with the bottle policy | about 10.5 h |
 
-Both tasks in one file: `checkpoints/ppo_both.onnx` (bottle 100/100, box 95/100). Details: `docs/ppo.md`.
+The bottle policy of PPO is not retrained: it uses the other hand and still reaches 100/100 development episodes with the new model.
 
-This is the PPO project only. The imitation project is `../x2-pick-place`; just its numbers are kept here (`results/imitation_reference.json`).
-
-## Look at it
+## Check
 ```bash
-cd ~/stage_ws/x2-pick-place-ppo
-scripts/watch_ppo.sh both        # both tasks in the MuJoCo window
-scripts/status.sh                # state of the jobs
+~/stage_ws/x2-pick-place-ppo/scripts/status.sh
+tail -3 ~/stage_ws/x2-pick-place/runs/jobs/imitation.log
 ```
 
-## Next (to decide)
-1. Push this project to its own GitHub repository (branch `ppo-release`, without the imitation history), and decide if the reports are sent with
-   the main report (deadline 30 December, 12:00). The sentence about PPO in the main report is corrected.
-2. Optional: train the box again with the gentle-motion costs (10 h), and add a cost on the landing speed for both objects.
+## Continue after an interruption (reboot, sleep)
+```bash
+cd ~/stage_ws/x2-pick-place && scripts/launch.sh imitation bash scripts/pipeline.sh
+cd ~/stage_ws/x2-pick-place-ppo && WAIT_FOR=../x2-pick-place/runs/jobs/imitation.exit IMITATION=../x2-pick-place scripts/launch.sh ppo_box bash scripts/ppo_pipeline.sh
+```
+The jobs need no network. They do not survive a reboot, and pause if the laptop sleeps.
 
-Long jobs: `scripts/launch.sh NAME COMMAND...` (log, PID and exit code in `runs/jobs/`; the same command continues after an interruption). They need no
-network and survive closing VS Code, but not a reboot. Do not run two at once: they share 4 cores, and training budgets are in hours.
+## Next
+1. Imitation finished: new numbers and figures in the main report, README, assumptions and journal; ROS 2 check.
+2. PPO finished: look at how the box is held, update both PPO reports, README and `ppo.md`.
+3. If the results are good: merge `revolute-gripper` into `main` / `ppo-release` and push (deadline 30 December, 12:00).

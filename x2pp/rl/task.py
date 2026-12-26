@@ -7,6 +7,7 @@ import mujoco
 import numpy as np
 
 from x2pp.env.sim import ACT_DIM, HAND_OPEN, HOME, OBS_DIM, POLICY_EVERY, PHYS, PickPlaceEnv, load_cfg
+from x2pp.names import JAW_OPEN
 
 STAGES = ["none", "reach", "grasp", "lift", "move", "place", "release"]
 PRIV_DIM = OBS_DIM + 30
@@ -43,7 +44,7 @@ def scaled_randomisation(level):
 def approach(rel, jaw):
     """Value 0..1 of the grip pose relative to the box, and whether the box is between the pads.
 
-    rel: grip centre from the box centre, jaw: closing direction, both in the box frame. Half of the value is alignment, half is
+    rel: grip centre from the box centre (grip centre: where the box centre sits when the pads close flat on it), jaw: closing direction, both in the box frame. Half of the value is alignment, half is
     height: hover above the box while misaligned, go down once aligned. The best pose at any height is the aligned one.
     """
     ang = np.arccos(min(np.abs(jaw[:2]).max(), 1.0))
@@ -51,8 +52,8 @@ def approach(rel, jaw):
     c = np.hypot(across, along) + 0.15 * ang
     align = 0.5 * (1 - np.tanh(4 * c)) + 0.5 * (1 - np.tanh(25 * c))      # coarse and fine
     free = np.clip(1.5 - across / 0.015 - max(along - 0.02, 0) / 0.02 - ang / 0.17, 0, 1)         # 1 = can go down without a collision
-    down, hover = 1 - np.tanh(6 * abs(rel[2] - 0.015)), 1 - np.tanh(6 * abs(rel[2] - 0.105))
-    between = across < 0.03 and along < 0.045 and -0.03 < rel[2] < 0.04 and ang < 0.3
+    down, hover = 1 - np.tanh(6 * abs(rel[2] - 0.015)), 1 - np.tanh(6 * abs(rel[2] - 0.095))
+    between = across < 0.03 and along < 0.025 and -0.03 < rel[2] < 0.04 and ang < 0.3
     return 0.5 * align + 0.5 * (free * down + (1 - free) * 0.4 * hover), bool(between)
 
 
@@ -64,16 +65,52 @@ class BoxTask:
         self.env = PickPlaceEnv(rand_cfg=scaled_randomisation(cfg["curriculum"]["start"]))
         m = self.env.m
         self.env.safety.obs_mean, self.env.safety.obs_std = normaliser(self.env)      # same supervision as in the evaluation
-        self.box, self.pads = m.geom("box_col").id, [m.geom("pad_narrow").id, m.geom("pad_wide").id]
+        self.half, self.body = self.env.cfg["scene"]["box_size"] / 2, self.env.obj_body[self.obj]
+        self.part = self.parts(m)                                  # which part of the robot every geom belongs to, -1 = not the robot
+        self.motion, self.force, self.level = cfg["motion"], 0.0, 0.0
+        self.env.on_physics = self.watch
+
+    def parts(self, m):
+        """0 narrow finger, 1 wide finger, 6 rest of the robot."""
+        side = lambda n: 0 if n.endswith("_narrow") else 1 if n.endswith("_wide") else 6
+        return np.array([side(m.geom(g).name) if self.env.robot_geoms[g] else -1 for g in range(m.ngeom)])
+
+    # ---- contact and motion --------------------------------------------------------------------------------------------
+    def contacts(self):
+        """Index and robot part of every contact between the robot and the object."""
+        d = self.env.d
+        if not d.ncon:
+            return []
+        g = d.contact.geom
+        b = self.env.m.geom_bodyid[g] == self.body
+        return [(i, self.part[g[i, 0] if b[i, 1] else g[i, 1]]) for i in np.flatnonzero(b.any(1)) if self.part[g[i]].max() >= 0]
+
+    def watch(self, e):
+        """Largest contact force of the policy step; every second physics step is enough for the 6 ms contacts."""
+        if e.n % 2 == 0:
+            f = np.zeros(6)
+            for i, _ in self.contacts():
+                mujoco.mj_contactForce(e.m, e.d, i, f)
+                self.force = max(self.force, float(np.linalg.norm(f[:3])))
+
+    def hand(self):
+        return self.env.d.site_xpos[self.env.sites[self.obj == "box"]].copy()
 
     def motion_cost(self):
-        return 0.0
+        e, c = self.env, self.motion
+        palm = self.hand()
+        self.speed = float(np.linalg.norm(palm - self.palm)) / POLICY_DT
+        used = e.safety.counts["workspace"] > self.clamps
+        cost = c["force"] * min(max(self.force - c["force_free"], 0) / 20, 5) + c["speed"] * max(self.speed - c["speed_free"], 0) / 0.5 + c["workspace"] * used
+        self.palm, self.clamps, self.force = palm, e.safety.counts["workspace"], 0.0
+        return cost * (0.3 + 0.7 * self.level)                     # weaker while the task itself is still being learned
 
     def reset(self, seed, level):
         self.env.rc = scaled_randomisation(level)
         self.obs = self.env.reset(seed, self.obj)
         self.u, self.stage = np.zeros(ACT_DIM), 0
         self.phi, _ = self.potential()
+        self.level, self.force, self.palm, self.clamps = level, 0.0, self.hand(), 0
         return self.obs
 
     # ---- staged potential ----------------------------------------------------------------------------------------------
@@ -81,15 +118,10 @@ class BoxTask:
         e = self.env
         p, R = e.obj_pose()
         X = e.d.site_xmat[e.sites[1]].reshape(3, 3)
-        rel = R.T @ (e.d.site_xpos[e.sites[1]] - p) - [0, 0, 0.05]         # grip centre in the box frame, from the box centre
+        rel = R.T @ (e.d.site_xpos[e.sites[1]] + 0.008 * X[:, 2] - p) - [0, 0, self.half]         # grip centre in the box frame, from the box centre
         jaw = R.T @ X[:, 1]                                               # closing direction in the box frame
-        touch = [False, False]
-        for c in e.d.contact[:e.d.ncon]:
-            g = (c.geom1, c.geom2)
-            if self.box in g:
-                for i, pad in enumerate(self.pads):
-                    touch[i] |= pad in g
-        return p, R, rel, jaw, touch
+        touched = {k for _, k in self.contacts()}
+        return p, R, rel, jaw, [0 in touched, 1 in touched]
 
     def potential(self):
         """Phi(s) and the highest stage currently satisfied."""
@@ -98,11 +130,11 @@ class BoxTask:
         h, margin = p[2] - e.desk_z, e.footprint_margin()
         before_release = w["reach"] + w["grasp"] + w["lift"] + w["move"] + w["place"]
         if margin > -0.001 and h < 0.008 and R[2, 2] > 0.985:
-            # the jaw command needs about 9 steps to go from closed to open, so opening it is rewarded before the pads leave the box
+            # the gripper needs about 20 steps to open, so opening it is rewarded before the pads leave the box
             free = not e.touching_robot()
             return before_release + w["release"] * (0.25 * e.safety.cmd[24] + 0.35 * free + 0.4 * min(e.stats["ok_steps"] / 15, 1)), 6 if free else 5
         value, between = approach(rel, jaw)
-        opening = min(e.d.qpos[e.jaw_q] / 0.048, 1.0)                     # 0.048: jaws wide enough for the box
+        opening = np.clip(e.d.qpos[e.jaw_q] / JAW_OPEN / 0.8, 0, 1)        # 0.8: wide enough to pass over the box
         phi = w["reach"] * value * (0.5 + 0.5 * opening)
         if not (between and all(touch)):
             return phi + 0.25 * w["grasp"] * (between and any(touch)), int(between)
@@ -121,7 +153,7 @@ class BoxTask:
         e = self.env
         p, R, rel, jaw, touch = self.geometry()
         q, v = e.params, e.d.joint("box_free").qvel
-        x = np.r_[rel * 5, jaw, (p - [*q["tray"], e.desk_z]) * 5, R[:, 0], R[2, 2], v[:3] * 2, v[3:] / 5, touch, e.d.qpos[e.jaw_q] / 0.06,
+        x = np.r_[rel * 5, jaw, (p - [*q["tray"], e.desk_z]) * 5, R[:, 0], R[2, 2], v[:3] * 2, v[3:] / 5, touch, e.d.qpos[e.jaw_q] / JAW_OPEN,
                   e.footprint_margin() * 5, e.stats["ok_steps"] / 15, e.t / e.max_time, e.touching_robot(), self.phi / 10,
                   q["mass"] * 5 - 1, q["friction"] - 0.8, q["latency"] * 20]
         return np.r_[obs_n, np.clip(x, -8, 8)].astype(np.float32)
@@ -164,54 +196,22 @@ def approach_bottle(r, ang):
 
 
 class BottleTask(BoxTask):
-    """Bottle with the left arm and the OmniHand: wrap grasp from the side, with costs for hard contact and fast motion."""
+    """Bottle with the left arm and the OmniHand: wrap grasp from the side."""
     obj, idle = "bottle", slice(7, 14)
     CLOSED = np.array([-0.35, 0.8, 0.8, 0.8, 0.75])                # thumb, index, middle, ring, little finger around the bottle [rad]
 
     def __init__(self, cfg):
         super().__init__(cfg)
-        m = self.env.m
-        self.body, self.motion = self.env.obj_body["bottle"], cfg["motion"]
-        self.part = np.full(m.ngeom, -1)                           # 0 thumb, 1..4 fingers, 5 palm, 6 rest of the robot
+        self.fingers = self.env.hand_q[[2, 4, 5, 7, 9]]
+
+    def parts(self, m):
+        """0 thumb, 1..4 fingers, 5 palm, 6 rest of the robot."""
+        part = np.full(m.ngeom, -1)
         for g in range(m.ngeom):
             n = m.geom(g).name
             if self.env.robot_geoms[g]:
-                self.part[g] = next((i for i, k in enumerate(("L_thumb", "L_index", "L_middle", "L_ring", "L_pinky", "L_palm")) if n.startswith(k)), 6)
-        self.fingers = self.env.hand_q[[2, 4, 5, 7, 9]]
-        self.force, self.level = 0.0, 0.0
-        self.env.on_physics = self.watch
-
-    def reset(self, seed, level):
-        self.level, self.force = level, 0.0
-        obs = super().reset(seed, level)
-        self.palm, self.clamps = self.env.d.site_xpos[self.env.sites[0]].copy(), 0
-        return obs
-
-    def contacts(self):
-        """Index and robot part of every contact between the robot and the bottle."""
-        d = self.env.d
-        if not d.ncon:
-            return []
-        g = d.contact.geom
-        b = self.env.m.geom_bodyid[g] == self.body
-        return [(i, self.part[g[i, 0] if b[i, 1] else g[i, 1]]) for i in np.flatnonzero(b.any(1)) if self.part[g[i]].max() >= 0]
-
-    def watch(self, e):
-        """Largest contact force of the policy step; every second physics step is enough for the 6 ms contacts."""
-        if e.n % 2 == 0:
-            f = np.zeros(6)
-            for i, _ in self.contacts():
-                mujoco.mj_contactForce(e.m, e.d, i, f)
-                self.force = max(self.force, float(np.linalg.norm(f[:3])))
-
-    def motion_cost(self):
-        e, c = self.env, self.motion
-        palm = e.d.site_xpos[e.sites[0]].copy()
-        self.speed = float(np.linalg.norm(palm - self.palm)) / POLICY_DT
-        used = e.safety.counts["workspace"] > self.clamps
-        cost = c["force"] * min(max(self.force - c["force_free"], 0) / 20, 5) + c["speed"] * max(self.speed - c["speed_free"], 0) / 0.5 + c["workspace"] * used
-        self.palm, self.clamps, self.force = palm, e.safety.counts["workspace"], 0.0
-        return cost * (0.3 + 0.7 * self.level)                     # weaker while the task itself is still being learned
+                part[g] = next((i for i, k in enumerate(("L_thumb", "L_index", "L_middle", "L_ring", "L_pinky", "L_palm")) if n.startswith(k)), 6)
+        return part
 
     def geometry(self):
         e = self.env

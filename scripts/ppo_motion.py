@@ -12,14 +12,14 @@ sys.path.insert(0, str(ROOT))
 from x2pp.env.sim import PickPlaceEnv
 from x2pp.policy.runner import PolicyRunner
 
-OBJ = sys.argv[1] if len(sys.argv) > 1 else "box"
+OBJ = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("box", "bottle") else "box"
 POLICIES = {"ppo": f"checkpoints/ppo_{OBJ}.onnx"}
-START = {"box": 700000, "bottle": 600000}[OBJ]
+STARTS = {"box": 700000, "bottle": 600000}
 
 
 def episode(a):
     name, seed, obj = a
-    env, pol = PickPlaceEnv(), PolicyRunner.load(ROOT / POLICIES[name])
+    env, pol = PickPlaceEnv(), PolicyRunner.load(ROOT / POLICIES.get(name, name))
     env.safety.obs_mean, env.safety.obs_std = pol.n["obs_mean"], pol.n["obs_std"]
     obs = env.reset(seed, obj)
     body, grip, f = env.obj_body[obj], env.sites[obj == "box"], np.zeros(6)
@@ -65,16 +65,16 @@ def episode(a):
     return name, dict(s, ok=bool(env.success()), change=float(np.mean(jerk)))
 
 
+def summarise(r):
+    ok = [x for x in r if x["ok"]]
+    q = lambda k: [round(float(np.percentile([x[k] for x in ok], p)), 4) for p in (50, 95, 100)] if ok else None
+    return dict(success=len(ok), n=len(r), **{k + "_successes_p50_p95_max": q(k) for k in ("force", "tilt", "speed", "change")},
+                clamp_left_mean=float(np.mean([x["clamp_left"] for x in r])), clamp_right_mean=float(np.mean([x["clamp_right"] for x in r])))
+
+
 if __name__ == "__main__":
     with get_context("spawn").Pool(7) as pool:
-        rows = pool.map(episode, [(n, START + i, OBJ) for n in POLICIES for i in range(100)], chunksize=2)
-    out = {}
-    for n in POLICIES:
-        r = [x for k, x in rows if k == n]
-        ok = [x for x in r if x["ok"]]
-        q = lambda k, rr: [round(float(np.percentile([x[k] for x in rr], p)), 4) for p in (50, 95, 100)] if rr else None
-        out[n] = dict(success=len(ok), n=len(r), **{k + "_successes_p50_p95_max": q(k, ok) for k in ("force", "tilt", "speed", "change")},
-                      clamp_left_mean=float(np.mean([x["clamp_left"] for x in r])), clamp_right_mean=float(np.mean([x["clamp_right"] for x in r])))
+        out = dict(ppo=summarise([r for _, r in pool.map(episode, [("ppo", STARTS[OBJ] + i, OBJ) for i in range(100)], chunksize=2)]))
     out["imitation"] = json.loads((ROOT / "results/imitation_reference.json").read_text())["motion"][OBJ]
     (ROOT / f"results/ppo_{'' if OBJ == 'box' else OBJ + '_'}motion.json").write_text(json.dumps(out, indent=1))
     print(json.dumps(out, indent=1))

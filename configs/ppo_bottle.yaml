@@ -1,10 +1,10 @@
 # PPO for the bottle with the OmniHand, no demonstrations. Changing net sizes or adding observations invalidates old checkpoints.
 object: bottle
-arm_step: 0.04             # rad per policy step = 1.2 rad/s; the box used 0.06
+arm_step: 0.04             # rad per policy step = 1.2 rad/s
 start_at_rest: 1
 workers: 4                 # 8 gives only 3 % more steps per second on 4 cores
 horizon: 2048              # policy steps per worker and iteration
-gamma: 0.995               # box: 0.99; a longer horizon rewards speed less
+gamma: 0.995               
 lam: 0.95
 clip: 0.2
 epochs: 5

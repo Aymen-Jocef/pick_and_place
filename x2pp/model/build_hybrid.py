@@ -13,7 +13,7 @@ import numpy as np
 import trimesh
 import yaml
 
-from x2pp.names import ARMS, HAND, JAW, JAW2, JAW_STROKE
+from x2pp.names import ARMS, HAND, JAW, JAW2, JAW_OPEN
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "third_party/agibot_x2_urdf/X2_URDF-v1.4.0"
@@ -56,6 +56,7 @@ def add_geom(body, name, typ, size, pos=(0, 0, 0), quat=(1, 0, 0, 0), cls=ROBOT,
 def build_robot(cfg):
     hand_urdf, pick_urdf = SRC / "X2-Ultra_omnihand.urdf", SRC / "X2-Ultra_omnipicker.urdf"
     info = urdf_info(hand_urdf)
+    claw = {n: j for n, j in urdf_info(pick_urdf).items() if n in (JAW, JAW2)}
     s, p = (mujoco.MjSpec.from_file(str(f)) for f in (hand_urdf, pick_urdf))
     for x in (s, p):
         x.compiler.fusestatic = False
@@ -84,41 +85,47 @@ def build_robot(cfg):
 
     s.body("pelvis").pos = [0, 0, cfg["scene"]["pelvis_height"]]
     # legs, waist and head are locked at zero (fixed base)
-    keep = set(ARMS) | {j for j in info if j.startswith("L_")}
+    keep = set(ARMS) | {j for j in info if j.startswith("L_")} | {JAW, JAW2}
     for j in list(s.joints):
         if j.name not in keep:
             s.delete(j)
 
-    # --- OmniPicker: replace the (broken) linkage by two coupled slides with the URDF pads --------------
-    base = s.body("R_omnipicker_base_link")
-    pads = {}
-    link_mass = 0.0
-    for side in ("narrow", "wide"):
-        for suffix in ("1_Link", "_loop_Link"):
-            for b in subtree(s.body(f"R_hand_{side}{suffix}")):
-                link_mass += b.mass if b.mass > 1e-4 else 0
-                if b.name == f"R_hand_{side}3_Link":
-                    pads[side] = b.mass
-            s.delete(s.body(f"R_hand_{side}{suffix}"))
-    base.mass += link_mass - sum(pads.values())     # crank/loop links lumped into the gripper base
-    for side, sign, jname, hw in (("narrow", -1, JAW, 0.013), ("wide", 1, JAW2, 0.030)):
-        b = base.add_body(name=f"R_jaw_{side}", pos=[0, 0, 0])
-        b.explicitinertial = True
-        b.mass, b.ipos, b.inertia = pads[side], [0, sign * 0.008, 0.128], [6e-6, 6e-6, 6e-6]
-        b.add_joint(name=jname, type=mujoco.mjtJoint.mjJNT_SLIDE, axis=[0, sign, 0], range=[0, JAW_STROKE],
-                    limited=True, damping=5.0, armature=0.1)
-        # orientation of the pad links in the gripper base at q=0 (measured from the URDF)
-        R = np.array([[0, 0, 1.0], [0, -1, 0], [1, 0, 0]])
-        q = np.zeros(4)
-        mujoco.mju_mat2Quat(q, R.flatten())
-        b.add_geom(type=G.mjGEOM_MESH, meshname=f"{side}3_Link", pos=[0, sign * 0.0223, 0.1055], quat=q,
-                   contype=0, conaffinity=0, group=1, mass=0, rgba=[.3, .3, .3, 1])
-        add_geom(b, f"pad_{side}", G.mjGEOM_BOX, [hw, 0.004, 0.022], [0, sign * 0.004, 0.130])
+    # --- OmniPicker: the URDF freezes the outer joints because it cannot describe a closed loop; they are restored here --
+    # Finger (planar, all joints revolute): crank -> coupler -> pad link <- loop link <- base. The free end of the loop link
+    # is pinned to the pad link at the URDF frame "4". A torsion spring (visible in the coupler mesh) holds the coupler against
+    # the crank, so the finger moves as a four-bar linkage until the pad link touches something and adapts to it.
+    base, gc = s.body("R_omnipicker_base_link"), cfg["gripper"]
+    for side, sign, hw in (("narrow", 1, 0.010), ("wide", -1, 0.027)):
+        link = {k: s.body(f"R_hand_{side}{k}_Link") for k in ("1", "2", "3", "_loop")}
+        s.delete(s.body(f"R_hand_{side}4_Link"))
+        for k in ("2", "3", "_loop"):
+            jn = link[k].add_joint(name=f"R_hand_{side}{k}_joint", type=mujoco.mjtJoint.mjJNT_HINGE, axis=[0, 0, -1])
+            jn.damping[0], jn.armature = gc["passive_damping"], gc["passive_armature"]
+            if k == "2":
+                lim = sorted([0.0, -sign * gc["coupler_range"]])
+                jn.range, jn.limited = lim, True
+                jn.stiffness[0], jn.springref = gc["spring_stiffness"], sign * gc["spring_preload"] / gc["spring_stiffness"]
+        e = s.add_equality(name=f"R_{side}_loop", type=mujoco.mjtEq.mjEQ_CONNECT, name1=link["_loop"].name, name2=link["3"].name,
+                           objtype=mujoco.mjtObj.mjOBJ_BODY)
+        e.data[:3] = [0.0316, -sign * 0.009722, 0]
+        e.solref = [0.004, 1]
+        # contact surfaces read from the pad mesh: flat tip, slope, and the recessed part near the joint
+        for name, (x0, y0), (x1, y1), t in (("pad", (.0300, -.0222), (.0470, -.0222), .003), ("slope", (.0190, -.0172), (.0300, -.0222), .004),
+                                            ("heel", (.0035, -.0156), (.0190, -.0168), .005)):
+            a, b = np.array([x0, sign * y0]), np.array([x1, sign * y1])
+            d = b - a
+            n = np.array([-d[1], d[0]]) / np.linalg.norm(d) * sign            # out of the back of the pad
+            c, ang = (a + b) / 2 + t * n, np.arctan2(d[1], d[0])
+            add_geom(link["3"], f"{name}_{side}", G.mjGEOM_BOX, [np.linalg.norm(d) / 2, t, hw], [*c, 0],
+                     [np.cos(ang / 2), 0, 0, np.sin(ang / 2)])
+        ang = np.arctan2(-sign * 0.009722, 0.0316)
+        add_geom(link["_loop"], f"loop_{side}", G.mjGEOM_BOX, [0.0165, 0.0042, 0.018], [0.0158, -sign * 0.00486, 0],
+                 [np.cos(ang / 2), 0, 0, np.sin(ang / 2)])
     base.add_site(name="grip_site", pos=[0, 0, 0.132], size=[.004] * 3, group=4)
 
     # --- geoms: visual meshes without contact, arm collision = capsules, fingers = URDF primitives -----
     for g in list(s.geoms):
-        if g.name.startswith("pad_"):
+        if g.name.startswith(("pad_", "slope_", "heel_", "loop_")):
             continue
         parent = g.parent.name
         if g.type == G.mjGEOM_MESH:
@@ -149,7 +156,11 @@ def build_robot(cfg):
 
     # --- joints and actuators ------------------------------------------------------------------------
     for j in s.joints:
-        if j.name in (JAW, JAW2):
+        if j.name in claw:
+            j.range, j.limited = [claw[j.name]["lower"], claw[j.name]["upper"]], True
+            j.damping[0], j.armature = gc["crank_damping"], gc["crank_armature"]
+            continue
+        if j.name.startswith("R_hand_"):
             continue
         L = info[j.name]
         j.range, j.limited = [L["lower"], L["upper"]], True
@@ -165,7 +176,7 @@ def build_robot(cfg):
             e.solref = [0.005, 1]
     e = s.add_equality(name="jaw_coupling", type=mujoco.mjtEq.mjEQ_JOINT, name1=JAW2, name2=JAW,
                        objtype=mujoco.mjtObj.mjOBJ_JOINT)
-    e.data[:2] = [0, 1]
+    e.data[:2] = [0, claw[JAW2]["mimic"][1]]
     e.solref = [0.005, 1]
 
     def servo(name, kp, kv, frc, rng):
@@ -180,7 +191,7 @@ def build_robot(cfg):
         servo(n, k[0], k[1], eff, [info[n]["lower"], info[n]["upper"]])
     for n in HAND:
         servo(n, cfg["hand"]["kp"], cfg["hand"]["kv"], cfg["hand"]["torque"], [info[n]["lower"], info[n]["upper"]])
-    servo(JAW, cfg["gripper"]["kp"], cfg["gripper"]["kv"], cfg["gripper"]["max_force"], [0, JAW_STROKE])
+    servo(JAW, gc["kp"], gc["kv"], gc["max_torque"], sorted([0, JAW_OPEN]))
 
     # The motion controller of the robot compensates the weight of its own arms (not of the payload);
     # actuatorgravcomp makes this torque count against the motor limits.
