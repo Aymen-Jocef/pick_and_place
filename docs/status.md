@@ -8,10 +8,13 @@ an 8 cm box, because the real pads close flat only up to about 88 mm. The old st
 | Job | Folder | What | Time |
 |---|---|---|---|
 | `imitation` | `../x2-pick-place` | demonstrations, training, DAgger, evaluation, video, ablations | **finished** 27 December 02:55: bottle 99/100, box 98/100 |
-| `ppo_box` | here | waits for `imitation`, then trains the box with gentle-motion costs, evaluates, joins it with the bottle policy | about 10.5 h, training since 27 December 02:55 |
-| `bc_reference` | `../x2-pick-place` | waits for `ppo_box`, then trains the first imitation stage again with the machine free (reference of the report's variants) | about 10 min |
+| `ppo_box` | here | second try, started 27 December: waits for `bc_reference`, then trains the box, evaluates, joins it with the bottle policy | about 10.5 h |
+| `bc_reference` | `../x2-pick-place` | first imitation stage again with the machine free (reference of the report's variants) | about 10 min, runs first |
 
 The bottle policy of PPO is not retrained: it uses the other hand and still reaches 100/100 development episodes with the new model.
+
+**First try stopped after 5.7 h** (`runs/ppo_box_v4_never_closes`): the policy put the open gripper around the box and never closed it, because closing lowered
+the reward until both fingers touched, and the real gripper needs about 15 steps for that. Closing around the box now pays from the first step, as for the bottle.
 
 ## Check
 ```bash
@@ -21,8 +24,8 @@ tail -3 ~/stage_ws/x2-pick-place/runs/jobs/imitation.log
 
 ## Continue after an interruption (reboot, sleep)
 ```bash
-cd ~/stage_ws/x2-pick-place-ppo && WAIT_FOR=../x2-pick-place/runs/jobs/imitation.exit IMITATION=../x2-pick-place scripts/launch.sh ppo_box bash scripts/ppo_pipeline.sh
-cd ~/stage_ws/x2-pick-place && WAIT_FOR=../x2-pick-place-ppo/runs/jobs/ppo_box.exit scripts/launch.sh bc_reference bash scripts/bc_reference.sh
+cd ~/stage_ws/x2-pick-place-ppo && IMITATION=../x2-pick-place scripts/launch.sh ppo_box bash scripts/ppo_pipeline.sh
+cd ~/stage_ws/x2-pick-place && scripts/launch.sh bc_reference bash scripts/bc_reference.sh
 ```
 The jobs need no network. They do not survive a reboot, and pause if the laptop sleeps.
 

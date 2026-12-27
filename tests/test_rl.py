@@ -62,7 +62,7 @@ def test_export_equals_training_action(tmp_path, task):
     obs, e = task.reset(3, 1.0), task.env
     for _ in range(20):
         u = np_actor(np.clip((obs - m) / s, -8, 8), numpy_layers(net))
-        a = to_action(u, e.action, e.act_lo, e.act_hi)
+        a = to_action(u, e.action, e.act_lo, e.act_hi, task.arm_step)
         assert np.abs(pol.act(obs) - a).max() < 1e-4
         obs = e.step(a)
 

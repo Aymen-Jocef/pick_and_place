@@ -135,9 +135,13 @@ class BoxTask:
             return before_release + w["release"] * (0.25 * e.safety.cmd[24] + 0.35 * free + 0.4 * min(e.stats["ok_steps"] / 15, 1)), 6 if free else 5
         value, between = approach(rel, jaw)
         opening = np.clip(e.d.qpos[e.jaw_q] / JAW_OPEN / 0.8, 0, 1)        # 0.8: wide enough to pass over the box
-        phi = w["reach"] * value * (0.5 + 0.5 * opening)
-        if not (between and all(touch)):
-            return phi + 0.25 * w["grasp"] * (between and any(touch)), int(between)
+        if not between:
+            return w["reach"] * value * (0.5 + 0.5 * opening), 0           # arrive with an open gripper
+        phi = w["reach"] * value
+        if not all(touch):
+            # closing pays from the first step: the gripper needs about 15 steps to reach the box
+            closed = np.clip((1 - e.d.qpos[e.jaw_q] / JAW_OPEN) / 0.4, 0, 1)      # 1 = the fingers have reached an 8 cm box
+            return phi + w["grasp"] * (0.4 * closed + 0.2 * any(touch)), 1
         over, up = margin > 0, np.clip((h - 0.003) / 0.05, 0, 1)
         phi += w["grasp"] + w["lift"] * (1.0 if over else up)
         yaw = np.arctan2(*(e.tray_R.T @ R[:2, 0])[::-1])

@@ -77,11 +77,18 @@ def test_observation_is_deployable(env):
 
 
 def test_no_shortcut_in_model(env):
-    """No weld and no mocap on the objects: they can only move through contact."""
+    """No constraint and no mocap on the objects: they can only move through contact. Constraints exist only inside the two hands."""
     import mujoco
-    assert not np.any(env.m.eq_type == mujoco.mjtEq.mjEQ_WELD) and not np.any(env.m.eq_type == mujoco.mjtEq.mjEQ_CONNECT)
+    m = env.m
+    for k in range(m.neq):
+        if m.eq_type[k] == mujoco.mjtEq.mjEQ_JOINT:
+            bodies = [m.jnt_bodyid[j] for j in (m.eq_obj1id[k], m.eq_obj2id[k])]
+        else:
+            assert m.eq_type[k] == mujoco.mjtEq.mjEQ_CONNECT
+            bodies = [m.eq_obj1id[k], m.eq_obj2id[k]]
+        assert all(m.body(b).name.startswith(("L_", "R_hand_")) for b in bodies)
     for o in ("bottle", "box"):
-        assert env.m.body(o).mocapid[0] == -1
+        assert m.body(o).mocapid[0] == -1
 
 
 def test_box_symmetry():
