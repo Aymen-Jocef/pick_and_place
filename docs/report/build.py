@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT))
 from x2pp.eval.evaluate import wilson
 
 J = lambda f: json.loads((ROOT / "results" / f).read_text())
-RUNS = [("bc", "mlp_bc_reference", "MLP, demos only"), ("done", "mlp_dagger1", "MLP + 1 DAgger round"), ("dtwo", "mlp_dagger2", "MLP + 2 DAgger\nrounds (final)"),
+RUNS = [("bc", "mlp_bc", "MLP, demos only"), ("done", "mlp_dagger1", "MLP + 1 DAgger round"), ("dtwo", "mlp_dagger2", "MLP + 2 DAgger\nrounds (final)"),
         ("act", "act_long", "Transformer, 75 min"), ("norand", "mlp_norand", "MLP, geometry-only\nrandomisation"), ("one", "mlp_chunk1", "MLP, no chunking")]
 mac, vals = [], []
 for key, f, label in RUNS:

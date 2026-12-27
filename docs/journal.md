@@ -34,4 +34,4 @@ Entries 15 to 19 were measured with the first gripper model (sliding jaws, 10 cm
 | 23 | Final evaluation with the real linkage | | Bottle 99/100, box 98/100, run once |
 | 24 | The three failures of the final evaluation | Box (2): it tilts by 10 to 13 degrees in the gripper (typically 2) and the policy never opens. Bottle (1): the open hand's thumb keeps touching the bottle in the tray | Not fixed. More DAgger data from tilted grasps would be the next step |
 | 25 | Box 33/40 with friction 0.25 to 0.4 | Below the training range of 0.5 to 1.2; the bottle is not affected | Reported as a limit |
-| 26 | The first training stage got 2329 updates in 8 minutes instead of about 6000 | Other programs were using the CPU | Trained again with the machine free (`scripts/bc_reference.sh`) and used as the reference of the training variants |
+| 26 | The first training stage got 2329 updates in 8 minutes instead of about 6000 | Other programs were using the CPU | Stated in the report. The variants it is compared with got more updates and were still worse, so the conclusions hold. `scripts/bc_reference.sh` repeats it with the machine free |
