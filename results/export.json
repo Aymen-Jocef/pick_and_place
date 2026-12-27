@@ -2,8 +2,8 @@
  "source": "checkpoints/mlp_dagger2.pt",
  "kind": "mlp",
  "parameters": 4011016,
- "max_action_difference": 2.980232238769531e-07,
- "cpu_ms_median": 0.901,
- "cpu_ms_p99": 1.459,
+ "max_action_difference": 3.5762786865234375e-07,
+ "cpu_ms_median": 0.748,
+ "cpu_ms_p99": 0.95,
  "note": "one thread of the development laptop; not measured on Orin NX"
 }
