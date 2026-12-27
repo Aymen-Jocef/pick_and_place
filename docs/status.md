@@ -8,8 +8,8 @@ an 8 cm box, because the real pads close flat only up to about 88 mm. The old st
 | Job | Folder | What | Time |
 |---|---|---|---|
 | `imitation` | `../x2-pick-place` | demonstrations, training, DAgger, evaluation, video, ablations | **finished** 27 December 02:55: bottle 99/100, box 98/100 |
-| `ppo_box` | here | **not started** (stopped on 27 December 08:42 before training, to run at night): waits for `bc_reference`, then trains the box, evaluates, joins it with the bottle policy | about 10.5 h |
-| `bc_reference` | `../x2-pick-place` | **not started**: first imitation stage again with the machine free (reference of the report's variants) | about 10 min, runs first |
+| `ppo_box` | here | second try, started 27 December 23:41: waits for `bc_reference`, then trains the box, evaluates, joins it with the bottle policy | about 10.5 h |
+| `bc_reference` | `../x2-pick-place` | started 27 December 23:41: first imitation stage again with the machine free (reference of the report's variants) | about 10 min, runs first |
 
 The bottle policy of PPO is not retrained: it uses the other hand and still reaches 100/100 development episodes with the new model.
 
