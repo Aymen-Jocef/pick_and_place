@@ -58,7 +58,7 @@ The policy runs at \textbf{30\,Hz}. Its targets are interpolated and sent at \te
 
 \textbf{Data.} 2914 successful demonstrations (about 523\,000 training steps). Smooth noise is added to the \emph{executed} action, while the \emph{clean} action is stored, so the data shows how to recover. The network is a residual MLP with 4.0\,M parameters, trained with an L1 loss. In 30\,\% of the samples the previous action is hidden, so the network cannot simply copy it.
 
-\textbf{DAgger~[3].} Most remaining failures happened while grasping the box. In two extra rounds the policy drives for a random time, then the expert takes over and its correction is stored (2180 more episodes).
+\textbf{DAgger~[3].} To correct failures while grasping the box, I added two rounds. In them the policy drives for a random time, then the expert takes over and its correction is stored (2180 more episodes).
 
 Checkpoints were chosen by closed-loop success on validation seeds, not by loss. Design decisions used a second set of \emph{development} seeds. The final evaluation used a third set, run once with the frozen policy.
 
@@ -97,13 +97,13 @@ An episode counts as a success when the whole base of the object is inside the t
 \begin{figure}[t]\centering\includegraphics[width=\linewidth]{results.pdf}
 \caption{Left: training variants, 100 episodes per object on development seeds. Right: the final policy in conditions it was not trained for, 40 episodes per object.}\end{figure}
 
-\textbf{Training variants.} The reference is the MLP trained on demonstrations only for 8 minutes: \bcB\ (bottle) and \bcX\ (box) out of 100. With DAgger the final policy reaches \dtwoB\ and \dtwoX, but it also trained longer, so I cannot say how much of the gain comes from DAgger itself. The other variants also use demonstrations only, with the same training time unless stated:
+\textbf{Training variants.} The reference is the MLP trained on demonstrations only for 8 minutes: \bcB\ (bottle) and \bcX\ (box) out of 100. The final policy, with two DAgger rounds, reaches \dtwoB\ and \dtwoX: \emph{DAgger brought no measurable gain}, and demonstrations alone would have been enough. The other variants also use demonstrations only, with the same training time unless stated:
 \begin{itemize}
 \item \emph{Randomisation.} With demonstrations that vary only the geometry, without physics or sensor randomisation, the policy reaches \norandB\ (bottle) and \norandX\ (box) in the fully randomised test. It never saw sensor errors or changes of mass and friction.
 \item \emph{Chunking.} Predicting one action at a time gives \oneB\ and \oneX. Nearly all box failures are missed grasps.
-\item \emph{Transformer.} It reaches \actB\ and \actX\ after 75 minutes, the same as the final MLP and without DAgger. I kept the MLP because the transformer needs about 9 times more training time than the reference and 3.5 times more time per inference; with a GPU the transformer would be a good choice.
+\item \emph{Transformer.} It reaches \actB\ and \actX\ after 75 minutes, no better than the MLP, with about 9 times more training time and 3.5 times more time per inference.
 \end{itemize}
-Each variant was trained once, so differences of a few points mean little. The reference shared the processor with other programs and got only 2300 updates in its 8 minutes; the first two variants got 6300 and 6900 and were still worse.
+Each variant was trained once, so differences of a few points mean little. The final policy was built from an earlier run of the reference (97 and 93) that got fewer updates because other programs used the processor; DAgger recovered that difference, as a full training also did.
 
 \textbf{Failure analysis.} I replayed the three failed episodes. In both box failures the box is picked up and carried, but it tilts by 10 to 13$^\circ$ in the gripper (typically 2$^\circ$ in successful runs). It touches the tray on one edge, and the policy waits above it without opening. The likely reason is that such a tilt is rare in the demonstrations. In the bottle failure the bottle stands in the tray and the hand is open, but the thumb still touches it until the time limit.
 
