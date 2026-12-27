@@ -29,6 +29,6 @@ tail -3 ~/stage_ws/x2-pick-place/runs/jobs/imitation.log
 The jobs need no network. They do not survive a reboot, and pause if the laptop sleeps.
 
 ## Next
-1. Imitation: texts updated, ROS 2 checked. Left: `docs/report/build.py` after `bc_reference`, and the PPO sentence of the main report (still the old box score).
+1. Imitation: report finished (27 December). Left: add the PPO box result to it. `bc_reference` is optional: the report already states the limit of that comparison.
 2. PPO finished: look at how the box is held, update both PPO reports, README and `ppo.md`.
 3. If the results are good: merge `revolute-gripper` into `main` / `ppo-release` and push (deadline 30 December, 12:00).
