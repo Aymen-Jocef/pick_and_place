@@ -1,6 +1,6 @@
 third_party/*
 !third_party/COMMITS.txt
-data/
+/data/
 __pycache__/
 *.pyc
 .pytest_cache/
