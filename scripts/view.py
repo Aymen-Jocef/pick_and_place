@@ -14,6 +14,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from x2pp.env.sim import OBJECTS, PickPlaceEnv
+from x2pp.env.start import choose_start
 from x2pp.eval.evaluate import classify
 from x2pp.policy.runner import PolicyRunner
 
@@ -22,12 +23,21 @@ ap.add_argument("--policy", default=str(ROOT / "checkpoints/final.onnx"))
 ap.add_argument("--object", choices=OBJECTS)
 ap.add_argument("--seed", type=int, help="replay this seed (evaluation: bottle 2000000+, box 2100000+)")
 ap.add_argument("--episodes", type=int, default=0, help="0 = until the window is closed")
+ap.add_argument("--pos", type=float, nargs=2, metavar=("X", "Y"), help="start position in cm from the usual centre: X away from the robot, Y to the robot's left (trained: -6 to 6)")
+ap.add_argument("--turn", type=float, help="rotation of the box in degrees from its usual angle (trained: -30 to 30)")
 ap.add_argument("--speed", type=float, default=1.0, help="0.5 = slow motion")
 a = ap.parse_args()
 
 env, pol = PickPlaceEnv(), PolicyRunner.load(a.policy)
 env.safety.obs_mean, env.safety.obs_std = pol.n["obs_mean"], pol.n["obs_std"]
 rng = np.random.default_rng()
+for o in [a.object] if a.object else OBJECTS:
+    try:
+        choose_start(env, o, a.pos, a.turn)
+    except ValueError as e:
+        ap.error(f"{e}; choose another --pos")
+if (a.pos and max(map(abs, a.pos)) > 6) or (a.turn and abs(a.turn) > 30):
+    print("Outside the trained range (6 cm, 30 degrees): it often works up to about 8 cm, then failures become common.")
 with mujoco.viewer.launch_passive(env.m, env.d, show_left_ui=False, show_right_ui=False) as v:
     v.cam.lookat[:], v.cam.distance, v.cam.azimuth, v.cam.elevation = [0.35, 0, env.desk_z + .1], 1.7, 215, -22
 
@@ -43,6 +53,7 @@ with mujoco.viewer.launch_passive(env.m, env.d, show_left_ui=False, show_right_u
     while v.is_running() and (a.episodes == 0 or k < a.episodes):
         obj = a.object or OBJECTS[k % 2]
         seed = a.seed if a.seed is not None else int(rng.integers(10_000_000, 20_000_000))
+        choose_start(env, obj, a.pos, a.turn)
         with v.lock():
             obs = env.reset(seed, obj)
         pol.reset()

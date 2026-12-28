@@ -147,3 +147,24 @@ def test_replaying_expert_actions_succeeds(env, obj):
     for a in log:
         env.step(a)
     assert env.success() and log[0].shape == (ACT_DIM,)
+
+
+def test_choose_start():
+    """The object starts where it is told, the other values stay random, and impossible places are refused."""
+    from x2pp.env.start import choose_start
+    e = PickPlaceEnv()
+    for obj, pos in (("bottle", (4, -3)), ("box", (-5, 2)), ("bottle", (0, 0))):
+        choose_start(e, obj, pos, 20)
+        centre = e.usual[0][obj + "_zone"]
+        masses = []
+        for seed in (1, 2):
+            e.reset(seed, obj)
+            assert np.allclose(e.obj_pose()[0][:2], centre + np.array(pos) / 100, atol=1e-6)
+            masses.append(e.params["mass"])
+        assert masses[0] != masses[1]
+    choose_start(e, "box", (0, 0), 20)
+    e.reset(1, "box")
+    assert np.isclose(np.degrees(e.params["yaw"]), e.usual[0]["box_yaw_deg"] + 20)
+    for obj, pos in (("bottle", (0, -20)), ("box", (0, 23)), ("box", (60, 0))):
+        with pytest.raises(ValueError):
+            choose_start(e, obj, pos)

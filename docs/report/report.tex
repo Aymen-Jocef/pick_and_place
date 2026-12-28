@@ -109,6 +109,15 @@ Each variant was trained once, so differences of a few points mean little. The f
 
 \textbf{Stress test.} Slower commands, weak actuators and three times the pose noise change little. Two conditions hurt the box. With friction of 0.25 to 0.4 it falls to 33/40, while the bottle stays at 40/40. With camera errors two and four times larger than assumed it falls to 35/40 and 28/40: random noise is averaged over time, but a constant error is not.
 
+\textbf{Starting position.} Every episode starts with the object in a new random place. I also moved the objects farther than in training:
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccc}\toprule
+Offset from the centre of the area (larger of $x$ and $y$) & 0--6\,cm (trained) & 6--8\,cm & 8--10\,cm & 10--12\,cm\\\midrule
+Bottle & 68/68 & 40/40 & 52/67 & 28/65\\
+Box & 61/62 & 45/46 & 53/71 & 34/61\\\bottomrule
+\end{tabular}\end{table}
+The policy still works about 2\,cm outside its training area, then becomes unreliable. The box can be turned by $\pm30^\circ$; between 30 and 50$^\circ$ success falls to 22/37. A larger area would need new demonstrations, and is limited by the reach of the arm and the view of the camera.
+
 \section{Problems and fixes}
 \begin{itemize}
 \item \textbf{Wrong gripper model.} I first replaced the OmniPicker linkage by two sliding jaws. The real one opens with a revolute joint, so I rebuilt the linkage, changed the box from 10 to 8\,cm, and repeated all the training and tests. Percentages in this section come from the first model; all other results use the correct one.
