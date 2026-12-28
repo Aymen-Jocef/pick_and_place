@@ -58,7 +58,7 @@ A second solution, trained with PPO and without demonstrations, is on the
 ### More commands
 ```bash
 make video-poses  # results/video_poses.mp4: successes and failures from different start poses
-make video        # results/video.mp4 (about 3 minutes), from the seeds of the evaluation
+make video        # results/video.mp4 (about 1 minute long), from the seeds of the evaluation
 make ros          # policy node and simulated robot over ROS 2 Humble (needs /opt/ros/humble)
 ```
 From scratch: `make model` (clones the official URDF and rebuilds `assets/robot`), `make demos` (about 20 min), `make train` (about 3 h, CPU).
