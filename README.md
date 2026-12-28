@@ -12,6 +12,7 @@ identity read from the tag selects the one that acts.
 Simulation only, one training run per object: nothing was tested on a real robot. PPO is about three times faster than imitation but rougher:
 the bottle lands fast, and the box is held with a turned gripper that fails when the box is slippery (9 / 40, imitation 33 / 40). Reports: [box](docs/report_ppo/ppo_report.pdf), [bottle](docs/report_ppo_bottle/ppo_bottle_report.pdf).
 Method, reward corrections and results in detail: [docs/ppo.md](docs/ppo.md).
+Video with successes and failures from different start poses, at half speed: [results/ppo_video_poses.mp4](results/ppo_video_poses.mp4) (`make video-poses`).
 
 ## Run it on your machine
 

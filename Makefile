@@ -7,7 +7,7 @@ VENV ?= $(HOME)/venvs/x2pp
 PY := $(VENV)/bin/python
 POLICY ?= checkpoints/ppo_both.onnx
 
-.PHONY: setup third_party model test train-box train-bottle eval view
+.PHONY: setup third_party model test train-box train-bottle eval view video-poses
 
 setup:                      ## venv, packages and MuJoCo checks
 	test -x $(PY) || (curl -sSLo /tmp/virtualenv.pyz https://bootstrap.pypa.io/virtualenv.pyz && python3 /tmp/virtualenv.pyz $(VENV))
@@ -37,3 +37,6 @@ eval:                       ## 100 unseen episodes per object
 
 view:                       ## live window, close it to stop
 	env -u MUJOCO_GL $(PY) scripts/view.py $(ARGS)
+
+video-poses:                ## successes and failures from different start poses
+	$(PY) scripts/ppo_poses_video.py
