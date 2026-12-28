@@ -19,7 +19,7 @@ I chose task A, pick and place. The two objects use the two different hands. The
 
 \textbf{Method.} Imitation learning with \emph{action chunking}~[1]: the network predicts the next 20 actions, and overlapping predictions are averaged. The demonstrations come from a scripted expert that knows the true state of the simulation. Alternatives:
 \begin{itemize}
-\item \emph{Reinforcement learning (PPO, SAC).} No demonstrations needed, but it needs a hand-designed reward and much more computing time. I tried PPO as a separate study. After about 10 hours of training on the same laptop it places the bottle in 100/100 episodes. The box is not reported: its training has to be repeated with the corrected gripper model (section~2). Imitation stays the main solution because it is much quicker to train and one network handles both objects.
+\item \emph{Reinforcement learning (PPO, SAC).} No demonstrations needed, but it needs a hand-designed reward and much more computing time. I tried PPO as a separate study. After about 10 hours of training per object on the same laptop it places the bottle in 100/100 episodes and the box in 98/100, but it grasps the box less precisely: with low friction it succeeds in 9/40 episodes, against 33/40 for imitation. Imitation stays the main solution because its grasp is more reliable, it is much quicker to train, and one network handles both objects.
 \item \emph{Diffusion policy~[2].} Good when several solutions exist. Here the expert always solves the task in the same way, so slower training and inference bring little.
 \item \emph{Large pretrained models ($\pi_0$, GR00T, Octo).} Too heavy for this machine, and difficult to run on an Orin NX.
 \end{itemize}
