@@ -22,8 +22,12 @@ FONT = cv2.FONT_HERSHEY_SIMPLEX
 
 
 def text(img, s, xy, k=.6, col=(255, 255, 255)):
-    cv2.putText(img, s, xy, FONT, k, (0, 0, 0), 4, cv2.LINE_AA)
-    cv2.putText(img, s, xy, FONT, k, col, 1 if k < .8 else 2, cv2.LINE_AA)
+    """One line on a dark strip."""
+    t = 1 if k < .7 else 2
+    (w, h), b = cv2.getTextSize(s, FONT, k, t)
+    x0, y0, x1, y1 = max(xy[0] - 6, 0), max(xy[1] - h - 6, 0), xy[0] + w + 6, xy[1] + b + 2
+    img[y0:y1, x0:x1] = (img[y0:y1, x0:x1] * .35).astype(np.uint8)
+    cv2.putText(img, s, xy, FONT, k, col, t, cv2.LINE_AA)
 
 
 def card(wr, lines, sec):
@@ -48,13 +52,13 @@ def rollout(env, pol, r, big, small, seed, obj, note=""):
         big.update_scene(env.d, "side" if obj == "bottle" else "overview")
         img = big.render().copy()
         small.update_scene(env.d, "head_rgbd")
-        img[H - 250:H - 10, W - 330:W - 10] = small.render()
-        text(img, "head camera", (W - 325, H - 258), .5)
-        for i, s in enumerate((f"{obj}, seed {seed}   t = {env.t:4.1f} s   real time x1",
+        img[H - 250:H - 10, W - 330:W - 10] = small.render()[::-1, ::-1]          # the URDF mounts this camera turned by 180 degrees
+        text(img, "head camera (turned upright)", (W - 322, H - 262), .5)
+        for i, s in enumerate(q for q in (f"{obj}, seed {seed}   t = {env.t:4.1f} s   real time x1",
                                f"mass {1e3 * p['mass']:.0f} g   friction {p['friction']:.2f}   latency {1e3 * p['latency']:.0f} ms",
                                f"pose rate {1 / p['pose_period']:.0f} Hz   pose age {1e3 * p['pose_age']:.0f} ms   camera error "
-                               f"{1e3 * np.linalg.norm(p['cam_pos']):.0f} mm, {np.rad2deg(np.linalg.norm(p['cam_rot'])):.1f} deg", note)):
-            text(img, s, (20, 34 + 28 * i), .6)
+                               f"{1e3 * np.linalg.norm(p['cam_pos']):.0f} mm, {np.rad2deg(np.linalg.norm(p['cam_rot'])):.1f} deg", note) if q):
+            text(img, s, (20, 34 + 32 * i), .6)
         frames.append(img)
     kind = classify(env, lifted, env.obj_pose()[1][2, 2] < .85)
     for _ in range(FPS):

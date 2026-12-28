@@ -7,7 +7,7 @@ VENV ?= $(HOME)/venvs/x2pp
 PY := $(VENV)/bin/python
 POLICY ?= checkpoints/final.onnx
 
-.PHONY: view setup third_party model test demos train eval ablation video ros
+.PHONY: view setup third_party model test demos train eval ablation video video-poses ros
 
 setup:                      ## venv, packages and MuJoCo checks
 	test -x $(PY) || (curl -sSLo /tmp/virtualenv.pyz https://bootstrap.pypa.io/virtualenv.pyz && python3 /tmp/virtualenv.pyz $(VENV))
@@ -40,6 +40,9 @@ view:                       ## live window, close it to stop
 
 video:
 	$(PY) scripts/make_video.py
+
+video-poses:                ## successes and failures from different start poses
+	$(PY) scripts/poses_video.py
 
 ros:                        ## policy node against the simulated robot
 	bash scripts/run_ros_test.sh

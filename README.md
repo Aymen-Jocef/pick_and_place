@@ -8,7 +8,8 @@ wrap grasp) or an 8 cm box (right gripper) from a desk and places it in a 20 x 1
 | Bottle, OmniHand | 99 / 100 | 95 to 100 % |
 | Box, OmniPicker | 98 / 100 | 93 to 99 % |
 
-Simulation only: nothing was tested on a real robot. Report: `docs/report/report.pdf`. Video: `results/video.mp4`.
+Simulation only: nothing was tested on a real robot. Report: `docs/report/report.pdf`. Videos: `results/video.mp4`, and
+[`results/video_poses.mp4`](results/video_poses.mp4) with successes and failures from different start poses.
 
 ## Run it on your machine
 
@@ -56,6 +57,7 @@ A second solution, trained with PPO and without demonstrations, is on the
 
 ### More commands
 ```bash
+make video-poses  # results/video_poses.mp4: successes and failures from different start poses
 make video        # results/video.mp4 (about 3 minutes), from the seeds of the evaluation
 make ros          # policy node and simulated robot over ROS 2 Humble (needs /opt/ros/humble)
 ```
