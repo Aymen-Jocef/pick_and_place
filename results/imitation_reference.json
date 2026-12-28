@@ -6,34 +6,35 @@
  },
  "final": {
   "bottle": {
-   "success": 100,
+   "success": 99,
    "n": 100,
    "ci95": [
-    0.963,
-    1.0
+    0.946,
+    0.998
    ],
    "outcomes": {
-    "success": 100
+    "success": 99,
+    "timeout (still in hand)": 1
    },
    "mean_time_s": 6.19,
-   "place_error_mm": 22.6,
-   "tray_margin_mm": 25.5,
+   "place_error_mm": 22.2,
+   "tray_margin_mm": 25.9,
    "peak_torque_active_Nm": [
-    10.5,
+    10.3,
     6.1,
-    5.1,
+    5.2,
     6.9,
-    4.9,
+    4.5,
     1.5,
     1.7
    ],
    "max_payload_kg": 0.531,
    "max_reach_m": 0.505,
    "safety_stops": 0,
-   "velocity_clamps_per_episode": 11.8,
+   "velocity_clamps_per_episode": 12.0,
    "workspace_clamps": 0,
-   "tag_visible": 0.851,
-   "inference_ms": 2.105
+   "tag_visible": 0.852,
+   "inference_ms": 1.866
   },
   "box": {
    "success": 98,
@@ -44,231 +45,328 @@
    ],
    "outcomes": {
     "success": 98,
-    "safety stop": 1,
-    "missed grasp": 1
+    "timeout (still in hand)": 2
    },
-   "mean_time_s": 5.5,
-   "place_error_mm": 11.8,
-   "tray_margin_mm": 14.4,
+   "mean_time_s": 5.89,
+   "place_error_mm": 12.1,
+   "tray_margin_mm": 25.4,
    "peak_torque_active_Nm": [
     9.9,
     9.1,
-    9.0,
-    11.0,
-    5.5,
-    4.8,
-    2.8
+    6.1,
+    7.3,
+    3.7,
+    1.4,
+    1.8
    ],
    "max_payload_kg": 0.299,
-   "max_reach_m": 0.514,
-   "safety_stops": 1,
-   "velocity_clamps_per_episode": 16.5,
+   "max_reach_m": 0.524,
+   "safety_stops": 0,
+   "velocity_clamps_per_episode": 14.4,
    "workspace_clamps": 0,
-   "tag_visible": 0.952,
-   "inference_ms": 2.269
+   "tag_visible": 0.967,
+   "inference_ms": 1.982
   }
  },
  "development": {
   "bottle": {
-   "success": 100,
+   "success": 99,
    "n": 100,
    "ci95": [
-    0.963,
-    1.0
+    0.946,
+    0.998
    ],
    "outcomes": {
-    "success": 100
+    "success": 99,
+    "fell off desk": 1
    },
-   "mean_time_s": 6.4,
+   "mean_time_s": 6.36,
    "place_error_mm": 21.5,
-   "tray_margin_mm": 26.0,
+   "tray_margin_mm": 25.8,
    "peak_torque_active_Nm": [
-    10.2,
+    10.3,
     5.7,
     5.2,
-    7.0,
-    4.6,
+    7.1,
+    3.9,
     1.6,
     1.5
    ],
    "max_payload_kg": 0.55,
    "max_reach_m": 0.505,
-   "safety_stops": 0,
-   "velocity_clamps_per_episode": 13.9,
+   "safety_stops": 1,
+   "velocity_clamps_per_episode": 13.8,
    "workspace_clamps": 0,
-   "tag_visible": 0.818,
-   "inference_ms": 2.872
+   "tag_visible": 0.807,
+   "inference_ms": 2.585
   },
   "box": {
-   "success": 95,
+   "success": 97,
    "n": 100,
    "ci95": [
-    0.888,
-    0.978
+    0.915,
+    0.99
    ],
    "outcomes": {
-    "success": 95,
-    "safety stop": 4,
-    "missed grasp": 1
+    "success": 97,
+    "timeout (still in hand)": 2,
+    "knocked over": 1
    },
-   "mean_time_s": 5.51,
-   "place_error_mm": 11.6,
-   "tray_margin_mm": 15.0,
+   "mean_time_s": 5.87,
+   "place_error_mm": 12.5,
+   "tray_margin_mm": 25.8,
    "peak_torque_active_Nm": [
-    11.1,
-    9.8,
-    10.4,
-    8.3,
-    4.3,
-    4.1,
-    3.1
+    10.6,
+    11.7,
+    7.1,
+    8.2,
+    4.0,
+    2.1,
+    3.3
    ],
    "max_payload_kg": 0.296,
-   "max_reach_m": 0.512,
-   "safety_stops": 4,
-   "velocity_clamps_per_episode": 14.2,
+   "max_reach_m": 0.524,
+   "safety_stops": 0,
+   "velocity_clamps_per_episode": 12.8,
    "workspace_clamps": 0,
-   "tag_visible": 0.927,
-   "inference_ms": 2.998
+   "tag_visible": 0.962,
+   "inference_ms": 2.659
   }
  },
  "motion": {
   "box": {
-   "success": 95,
+   "success": 97,
    "n": 100,
    "force_successes_p50_p95_max": [
-    10.0789,
-    24.0367,
-    49.6605
+    22.2842,
+    38.2577,
+    40.6342
    ],
    "tilt_successes_p50_p95_max": [
-    1.9523,
-    10.0242,
-    14.8101
+    2.3944,
+    5.711,
+    12.5777
    ],
    "speed_successes_p50_p95_max": [
-    0.324,
-    0.5547,
-    0.6165
+    0.3243,
+    0.5318,
+    0.5564
    ],
    "change_successes_p50_p95_max": [
-    0.0093,
-    0.0116,
-    0.013
+    0.0081,
+    0.0105,
+    0.0115
    ],
    "clamp_left_mean": 0.0,
    "clamp_right_mean": 0.0
   },
   "bottle": {
-   "success": 100,
+   "success": 99,
    "n": 100,
    "force_successes_p50_p95_max": [
-    20.9043,
-    32.3112,
-    71.0477
+    21.3443,
+    35.5626,
+    61.1068
    ],
    "tilt_successes_p50_p95_max": [
-    11.1089,
-    13.1682,
-    21.4533
+    11.3223,
+    13.2307,
+    17.3605
    ],
    "speed_successes_p50_p95_max": [
-    0.3233,
-    0.3415,
-    0.3855
+    0.323,
+    0.344,
+    0.3531
    ],
    "change_successes_p50_p95_max": [
     0.0077,
     0.0086,
-    0.0089
+    0.0088
    ],
    "clamp_left_mean": 0.0,
    "clamp_right_mean": 0.0
   }
  },
- "bottle_analysis": {
-  "ok": 100,
-  "stays": 100,
-  "stands": 100,
-  "first_touch": [
-   1.613,
-   2.068,
-   2.357
-  ],
-  "lift": [
-   2.828,
-   3.353,
-   3.443
-  ],
-  "land": [
-   4.791,
-   5.478,
-   6.255
-  ],
-  "last_touch": [
-   5.628,
-   6.229,
-   6.403
-  ],
-  "height_mm": [
-   67.341,
-   74.352,
-   77.366
-  ],
-  "free_flight": [
-   0.0,
-   0.056,
-   0.183
-  ],
-  "drop_height_mm": [
-   3.674,
-   6.753,
-   9.28
-  ],
-  "landing_speed": [
-   0.076,
-   0.114,
-   0.295
-  ],
-  "touch_speed": [
-   0.235,
-   0.316,
-   0.403
-  ],
-  "peak_force": [
-   20.904,
-   32.311,
-   71.048
-  ],
-  "peak_when": {
-   "before lift": 82,
-   "carrying": 17,
-   "in tray": 1
-  },
-  "peak_tilt_when": {
-   "before lift": 3,
-   "carrying": 92,
-   "in tray": 5
-  },
-  "penetration_mm": [
-   0.746,
-   1.656,
-   2.93
-  ],
-  "right_arm_rad": [
-   0.028,
-   0.059,
-   0.081
-  ]
- },
  "bottle_stress": {
   "nominal ranges": "40/40",
-  "camera error x2 (10 mm, 2 deg)": "40/40",
+  "camera error x2 (10 mm, 2 deg)": "39/40",
   "camera error x4 (20 mm, 4 deg)": "35/40",
   "latency 100 to 150 ms": "40/40",
   "friction 0.25 to 0.4": "40/40",
-  "pose noise x3 (9 mm, 4.5 deg)": "40/40",
+  "pose noise x3 (9 mm, 4.5 deg)": "39/40",
   "arm weight compensation 60 to 80 %": "40/40",
   "actuator gains x0.5 to 0.7": "40/40"
+ },
+ "box_stress": {
+  "nominal ranges": "39/40",
+  "camera error x2 (10 mm, 2 deg)": "35/40",
+  "camera error x4 (20 mm, 4 deg)": "28/40",
+  "latency 100 to 150 ms": "39/40",
+  "friction 0.25 to 0.4": "33/40",
+  "pose noise x3 (9 mm, 4.5 deg)": "39/40",
+  "arm weight compensation 60 to 80 %": "39/40",
+  "actuator gains x0.5 to 0.7": "40/40"
+ },
+ "box_analysis": {
+  "ok": 97,
+  "stays": 98,
+  "stands": 99,
+  "touched_again": 0,
+  "first_touch": [
+   2.039,
+   2.262,
+   6.808
+  ],
+  "lift": [
+   2.855,
+   3.143,
+   7.992
+  ],
+  "land": [
+   4.742,
+   5.065,
+   12.033
+  ],
+  "last_touch": [
+   5.337,
+   5.768,
+   12.033
+  ],
+  "height_mm": [
+   60.547,
+   64.174,
+   65.086
+  ],
+  "free_flight": [
+   0.0,
+   0.0,
+   0.299
+  ],
+  "drop_height_mm": [
+   3.273,
+   4.238,
+   50.518
+  ],
+  "landing_speed": [
+   0.074,
+   0.095,
+   0.118
+  ],
+  "touch_speed": [
+   0.156,
+   0.17,
+   0.196
+  ],
+  "peak_force": [
+   22.386,
+   38.965,
+   42.877
+  ],
+  "peak_when": {
+   "before lift": 93,
+   "carrying": 7,
+   "in tray": 0
+  },
+  "peak_tilt_when": {
+   "before lift": 0,
+   "carrying": 89,
+   "in tray": 11
+  },
+  "penetration_mm": [
+   0.444,
+   0.602,
+   1.146
+  ],
+  "unused_arm_rad": [
+   0.025,
+   0.055,
+   0.065
+  ],
+  "both_fingers": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "grip_angle_deg": [
+   0.791,
+   3.794,
+   25.286
+  ]
+ },
+ "bottle_analysis": {
+  "ok": 99,
+  "stays": 99,
+  "stands": 99,
+  "touched_again": 0,
+  "first_touch": [
+   1.59,
+   2.08,
+   2.312
+  ],
+  "lift": [
+   2.817,
+   3.305,
+   3.438
+  ],
+  "land": [
+   4.799,
+   5.419,
+   8.605
+  ],
+  "last_touch": [
+   5.638,
+   6.165,
+   6.36
+  ],
+  "height_mm": [
+   67.472,
+   75.7,
+   80.43
+  ],
+  "free_flight": [
+   0.0,
+   0.079,
+   0.732
+  ],
+  "drop_height_mm": [
+   3.428,
+   6.351,
+   74.481
+  ],
+  "landing_speed": [
+   0.072,
+   0.111,
+   1.307
+  ],
+  "touch_speed": [
+   0.234,
+   0.329,
+   0.425
+  ],
+  "peak_force": [
+   21.397,
+   35.493,
+   61.107
+  ],
+  "peak_when": {
+   "before lift": 86,
+   "carrying": 10,
+   "in tray": 4
+  },
+  "peak_tilt_when": {
+   "before lift": 2,
+   "carrying": 91,
+   "in tray": 7
+  },
+  "penetration_mm": [
+   0.766,
+   1.46,
+   2.571
+  ],
+  "unused_arm_rad": [
+   0.028,
+   0.061,
+   0.09
+  ]
  }
 }

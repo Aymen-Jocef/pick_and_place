@@ -23,6 +23,8 @@ step "evaluate, final seeds"
 [ $R/ppo_final_box.json -nt $C/ppo_box.onnx ] || $PY -m x2pp.rl.compare eval --policy $C/ppo_box.onnx --start 2100000 --out $R/ppo_final_box.json
 if [ -n "${IMITATION:-}" ]; then step "comparison numbers"; $PY -W ignore scripts/imitation_reference.py "$IMITATION"; fi
 step motion;  $PY -W ignore scripts/ppo_motion.py box
+$PY -W ignore scripts/ppo_analysis.py box
+$PY -W ignore scripts/ppo_stress.py box
 step summary; $PY -m x2pp.rl.compare summary --run $RUN
 step "one file with both policies"
 [ $C/ppo_both.onnx -nt $C/ppo_box.onnx ] || $PY -W ignore -m x2pp.rl.ppo export $RUN/best.pt $C/ppo_both.onnx --bottle runs/ppo_bottle/best.pt
@@ -31,7 +33,7 @@ step "bottle numbers with the current model"
 $PY -m x2pp.rl.compare eval --objects bottle --policy $C/ppo_bottle.onnx --start 600000 --out $R/ppo_dev_bottle.json
 $PY -m x2pp.rl.compare eval --objects bottle --policy $C/ppo_bottle.onnx --start 2000000 --out $R/ppo_final_bottle.json
 $PY -W ignore scripts/ppo_motion.py bottle
-$PY -W ignore scripts/ppo_bottle_analysis.py
-$PY -W ignore scripts/ppo_bottle_stress.py
+$PY -W ignore scripts/ppo_analysis.py bottle
+$PY -W ignore scripts/ppo_stress.py bottle
 $PY -m x2pp.rl.compare summary --run runs/ppo_bottle --object bottle
 echo "$(date '+%F %T') PIPELINE FINISHED"

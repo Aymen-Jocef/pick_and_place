@@ -1,36 +1,35 @@
 {
  "ppo": {
-  "success": 95,
+  "success": 98,
   "n": 100,
   "ci95": [
-   0.888,
-   0.978
+   0.93,
+   0.994
   ],
   "outcomes": {
-   "success": 95,
-   "safety stop": 2,
-   "timeout (still in hand)": 1,
-   "knocked over": 2
+   "success": 98,
+   "knocked over": 1,
+   "safety stop": 1
   },
-  "mean_time_s": 1.99,
-  "place_error_mm": 20.2,
-  "tray_margin_mm": 12.0,
+  "mean_time_s": 2.17,
+  "place_error_mm": 21.9,
+  "tray_margin_mm": 12.4,
   "peak_torque_active_Nm": [
-   39.6,
-   42.3,
-   36.0,
-   31.6,
-   27.8,
+   23.7,
+   22.8,
+   25.7,
+   26.1,
+   10.7,
    6.0,
    6.0
   ],
   "max_payload_kg": 0.299,
-  "max_reach_m": 0.521,
-  "safety_stops": 3,
-  "velocity_clamps_per_episode": 82.8,
-  "workspace_clamps": 100,
-  "tag_visible": 0.963,
-  "inference_ms": 0.216
+  "max_reach_m": 0.526,
+  "safety_stops": 1,
+  "velocity_clamps_per_episode": 2.7,
+  "workspace_clamps": 46,
+  "tag_visible": 0.992,
+  "inference_ms": 0.213
  },
  "imitation": {
   "success": 98,
@@ -41,39 +40,38 @@
   ],
   "outcomes": {
    "success": 98,
-   "safety stop": 1,
-   "missed grasp": 1
+   "timeout (still in hand)": 2
   },
-  "mean_time_s": 5.5,
-  "place_error_mm": 11.8,
-  "tray_margin_mm": 14.4,
+  "mean_time_s": 5.89,
+  "place_error_mm": 12.1,
+  "tray_margin_mm": 25.4,
   "peak_torque_active_Nm": [
    9.9,
    9.1,
-   9.0,
-   11.0,
-   5.5,
-   4.8,
-   2.8
+   6.1,
+   7.3,
+   3.7,
+   1.4,
+   1.8
   ],
   "max_payload_kg": 0.299,
-  "max_reach_m": 0.514,
-  "safety_stops": 1,
-  "velocity_clamps_per_episode": 16.5,
+  "max_reach_m": 0.524,
+  "safety_stops": 0,
+  "velocity_clamps_per_episode": 14.4,
   "workspace_clamps": 0,
-  "tag_visible": 0.952,
-  "inference_ms": 2.269
+  "tag_visible": 0.967,
+  "inference_ms": 1.982
  },
- "ppo_steps": 37724160,
- "ppo_hours": 10.0018,
+ "ppo_steps": 30466048,
+ "ppo_hours": 10.0016,
  "curriculum_level": 1.0,
  "last_stages": {
-  "reach": 0.94,
-  "grasp": 0.94,
+  "reach": 0.955,
+  "grasp": 0.95,
   "lift": 0.94,
-  "move": 0.93,
-  "place": 0.93,
-  "release": 0.93
+  "move": 0.935,
+  "place": 0.935,
+  "release": 0.935
  },
  "best_validation": 1.0
 }

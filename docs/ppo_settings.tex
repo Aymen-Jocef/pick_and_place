@@ -1,7 +1,7 @@
 % Shared by the box and the bottle report. Values: configs/ppo.yaml, configs/ppo_bottle.yaml, x2pp/rl/task.py, x2pp/rl/ppo.py
 \clearpage\appendix
 \section{Observation, action, reward and PPO parameters}
-\textbf{How the values were chosen.} There was no automatic search: one training run takes 10 hours on this laptop. Three kinds of choice were made. (1) The observation and action signals are those of the imitation work, so that the comparison is fair. (2) The PPO parameters are common values from the literature. They were set before the first run and not tuned. The number of simulators was measured. (3) The \emph{form} of the reward was corrected three times on the box, after watching the policy; its weights were set by hand and never changed. For the bottle, four things were changed together to get a calmer motion: arm step, discount, motion costs, and an untrained policy that starts at rest with open hands. Their separate effects are therefore not known.
+\textbf{How the values were chosen.} There was no automatic search: one training run takes 10 hours on this laptop. Three kinds of choice were made. (1) The observation and action signals are those of the imitation work, so that the comparison is fair. (2) The PPO parameters are common values from the literature. They were set before the first run and not tuned. The number of simulators was measured. (3) The \emph{form} of the reward was corrected four times on the box, after watching the policy; its weights were set by hand and never changed. A first box policy, trained with an earlier gripper model, was successful but rough. Four things were then changed together to get a calmer motion, for both objects: arm step, discount, motion costs, and an untrained policy that starts at rest with open hands. Their separate effects are therefore not known.
 
 \subsection{Observation space: 79 values, all available on the robot}
 \begin{table}[H]\centering\small
@@ -20,46 +20,46 @@ Each value is scaled with fixed numbers from the joint limits and the scene, the
 \begin{table}[H]\centering\small
 \begin{tabularx}{\linewidth}{lrX}\toprule
 \textbf{Action} & \textbf{Size} & \textbf{Meaning of the network output $u\in[-1,1]$}\\\midrule
-Left arm; right arm & 7; 7 & change of the joint target: $q_t=q_{t-1}+\Delta\,u$, with $\Delta=0.06$\,rad (box) or $0.04$\,rad (bottle)\\
+Left arm; right arm & 7; 7 & change of the joint target: $q_t=q_{t-1}+\Delta\,u$, with $\Delta=0.04$\,rad\\
 OmniHand & 10 & absolute joint position, from the lower to the upper limit\\
 OmniPicker & 2 & opening and closing effort\\\bottomrule
 \end{tabularx}\end{table}
-Targets are limited to the joint range and then pass through the safety filter. A \emph{change} is used for the arms because random absolute targets would jump and trigger the safety stop. The box value of 0.06 is just below what the filter allows (2\,rad/s, or 0.067\,rad per step). For the bottle it was reduced to 0.04 to slow the arm down. Both policies command both arms; the arm that is not needed only has a small penalty.
+Targets are limited to the joint range and then pass through the safety filter. A \emph{change} is used for the arms because random absolute targets would jump and trigger the safety stop. The first value was 0.06, just below what the filter allows (2\,rad/s, or 0.067\,rad per step). It was reduced to 0.04 to slow the arm down. Both policies command both arms; the arm that is not needed only has a small penalty.
 
 \subsection{Reward}
 Each step pays $r=\Phi(s')-\Phi(s)$, plus the end reward and the small costs below. $\Phi$ goes from 0 to 11 and adds up over the stages. $h$ is the height of the object above the desk, $d$ its distance to the tray centre, and $[x]$ means $x$ limited to $0\ldots1$.
 \begin{table}[H]\centering\small
 \begin{tabularx}{\linewidth}{lrXX}\toprule
 \textbf{Stage} & \textbf{Max.} & \textbf{Box} & \textbf{Bottle}\\\midrule
-Reach & 2 & half for alignment, half for height: wait 105\,mm above the box centre until aligned, then go down to 15\,mm; the total is halved if the jaws are closed & half for alignment, half for distance: wait with the palm at 115\,mm until aligned, then move to 53\,mm; the total is halved if the hand is closed\\
-Grasp & 1 & both pads touch (0.25 for one) & thumb and two fingers touch (partial points for closing and for each contact)\\
+Reach & 2 & half for alignment, half for height: wait 95\,mm above the box centre until aligned, then go down to 15\,mm; the total is halved if the gripper is closed & half for alignment, half for distance: wait with the palm at 115\,mm until aligned, then move to 53\,mm; the total is halved if the hand is closed\\
+Grasp & 1 & both fingers touch (before that: up to 0.4 for closing around the box, 0.2 for one finger) & thumb and two fingers touch (partial points for closing and for each contact)\\
 Lift & 2 & $[(h-3\,\mathrm{mm})/50\,\mathrm{mm}]$ & $[(h-4\,\mathrm{mm})/50\,\mathrm{mm}]$\\
 Move & 3 & $1-\tanh(4d)/\tanh(1.2)$, where $d$ also counts the rotation; only once lifted & same, without rotation\\
 Place & 1 & lowered above the tray & lowered above the tray and upright\\
 Release & 2 & 25\,\% opening, 35\,\% no contact, 40\,\% still for 0.5\,s & 20\,\% opening, 15\,\% hand away, 25\,\% no contact, 40\,\% still for 0.5\,s\\\midrule
 End & & \multicolumn{2}{l}{success $+5$; failure $-1$ and the loss of $\Phi$}\\
 Every step & & \multicolumn{2}{l}{$-0.0002\,\lVert u_t-u_{t-1}\rVert^2$ (sudden changes); $-0.01\,\lVert q-q_{\mathrm{rest}}\rVert^2$ (unused arm)}\\
-Gentle motion & & none & per step: $-0.05$ for each 20\,N above 20\,N, $-0.05$ for each 0.5\,m/s above 0.5\,m/s, $-0.02$ when the workspace limit acts\\\bottomrule
+Gentle motion & & \multicolumn{2}{l}{\parbox[t]{.72\linewidth}{per step: $-0.05$ for each 20\,N above 20\,N, $-0.05$ for each 0.5\,m/s above 0.5\,m/s, $-0.02$ when the workspace limit acts}}\\\bottomrule
 \end{tabularx}\end{table}
-Distances use $\tanh$: it gives a direction to follow from far away and is steep near the goal. A success is worth about 16 points in total, so the costs shape the motion without making it better to do nothing. The motion costs start at about a third of their strength and reach full strength with the full randomisation. The penalty on the unused arm turned out too weak for the bottle: holding one joint 0.48\,rad away from rest costs only about 0.1 point per episode.
+Distances use $\tanh$: it gives a direction to follow from far away and is steep near the goal. A success is worth about 16 points in total, so the costs shape the motion without making it better to do nothing. The motion costs start at about a third of their strength and reach full strength with the full randomisation. The penalty on the unused arm turned out too weak: for the bottle, holding one joint 0.48\,rad away from rest costs only about 0.1 point per episode, and with the box the unused arm moves even more (0.94\,rad).
 
 \subsection{PPO parameters}
 \begin{table}[H]\centering\small
-\begin{tabularx}{\linewidth}{lrrX}\toprule
-\textbf{Parameter} & \textbf{Box} & \textbf{Bottle} & \textbf{Role and reason}\\\midrule
-Discount $\gamma$ & 0.99 & 0.995 & how far ahead rewards count: about 3.3\,s and 6.7\,s; the longer one puts less value on being fast\\
-GAE $\lambda$ & \multicolumn{2}{c}{0.95} & noise against bias in the advantage; common value\\
-Clip range & \multicolumn{2}{c}{0.2} & limits the change of the policy per update; common value\\
-Learning rate & \multicolumn{2}{c}{$3\cdot10^{-4}$ at the start} & then adapted: divided or multiplied by 1.5 to keep the change of the policy (KL) near its target, within $10^{-5}$ to $10^{-3}$\\
-Target KL & \multicolumn{2}{c}{0.012} & the passes over a batch stop early above twice this value\\
-Steps per update & \multicolumn{2}{c}{8192} & 4 simulators $\times$ 2048 steps, about 68\,s of robot time each, so several full episodes\\
-Passes; minibatch & \multicolumn{2}{c}{5; 2048} & up to 20 gradient steps per update\\
-Simulators & \multicolumn{2}{c}{4} & measured: 1 gives 375 steps/s, 4 give 1366, 8 give 1408 (random policy)\\
-Exploration noise & \multicolumn{2}{c}{0.5 at the start} & standard deviation of $u$, learned per action, kept between 0.05 and 1\\
-Entropy weight & \multicolumn{2}{c}{0.001} & small, keeps some exploration\\
-Value loss weight; gradient limit & \multicolumn{2}{c}{0.5; 1.0} & common values\\
-Actor; critic & \multicolumn{2}{c}{256, 256; 512, 256} & $\tanh$ units; small, because the actor runs on the CPU at every step\\
-Curriculum & \multicolumn{2}{c}{10\,\%, $+10$\,\% at 70\,\% success} & over the last 200 episodes at the current level\\
-Budget & \multicolumn{2}{c}{10\,h or 60 million steps} & both runs ended at 10\,h\\\bottomrule
+\begin{tabularx}{\linewidth}{lrX}\toprule
+\textbf{Parameter} & \textbf{Box and bottle} & \textbf{Role and reason}\\\midrule
+Discount $\gamma$ & 0.995 & how far ahead rewards count: about 6.7\,s. The first value, 0.99 (3.3\,s), put more value on being fast\\
+GAE $\lambda$ & 0.95 & noise against bias in the advantage; common value\\
+Clip range & 0.2 & limits the change of the policy per update; common value\\
+Learning rate & $3\cdot10^{-4}$ at the start & then adapted: divided or multiplied by 1.5 to keep the change of the policy (KL) near its target, within $10^{-5}$ to $10^{-3}$\\
+Target KL & 0.012 & the passes over a batch stop early above twice this value\\
+Steps per update & 8192 & 4 simulators $\times$ 2048 steps, about 68\,s of robot time each, so several full episodes\\
+Passes; minibatch & 5; 2048 & up to 20 gradient steps per update\\
+Simulators & 4 & measured: 1 gives 375 steps/s, 4 give 1366, 8 give 1408 (random policy)\\
+Exploration noise & 0.5 at the start & standard deviation of $u$, learned per action, kept between 0.05 and 1\\
+Entropy weight & 0.001 & small, keeps some exploration\\
+Value loss weight; gradient limit & 0.5; 1.0 & common values\\
+Actor; critic & 256, 256; 512, 256 & $\tanh$ units; small, because the actor runs on the CPU at every step\\
+Curriculum & 10\,\%, $+10$\,\% at 70\,\% success & over the last 200 episodes at the current level\\
+Budget & 10\,h or 60 million steps & both reported runs ended at 10\,h\\\bottomrule
 \end{tabularx}\end{table}
 \textbf{What a proper tuning would need.} Several random seeds per setting, and one change at a time. The first candidates are the arm step, the discount, the force cost and the penalty on the unused arm, because they decide how rough the motion is.

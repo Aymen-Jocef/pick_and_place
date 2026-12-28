@@ -1,0 +1,98 @@
+{
+ "nominal ranges": {
+  "ppo": "40/40",
+  "imitation": "39/40",
+  "failures": []
+ },
+ "camera error x2 (10 mm, 2 deg)": {
+  "ppo": "38/40",
+  "imitation": "35/40",
+  "failures": [
+   "knocked over",
+   "knocked over"
+  ]
+ },
+ "camera error x4 (20 mm, 4 deg)": {
+  "ppo": "29/40",
+  "imitation": "28/40",
+  "failures": [
+   "missed grasp",
+   "knocked over",
+   "slip / dropped",
+   "knocked over",
+   "knocked over",
+   "knocked over",
+   "missed grasp",
+   "knocked over",
+   "knocked over",
+   "missed grasp",
+   "knocked over"
+  ]
+ },
+ "latency 100 to 150 ms": {
+  "ppo": "37/40",
+  "imitation": "39/40",
+  "failures": [
+   "missed grasp",
+   "slip / dropped",
+   "knocked over"
+  ]
+ },
+ "friction 0.25 to 0.4": {
+  "ppo": "9/40",
+  "imitation": "33/40",
+  "failures": [
+   "missed grasp",
+   "missed grasp",
+   "missed grasp",
+   "missed grasp",
+   "missed grasp",
+   "knocked over",
+   "knocked over",
+   "missed grasp",
+   "missed grasp",
+   "missed grasp",
+   "missed grasp",
+   "missed grasp",
+   "missed grasp",
+   "missed grasp",
+   "missed grasp",
+   "missed grasp",
+   "missed grasp",
+   "missed grasp",
+   "missed grasp",
+   "missed grasp",
+   "missed grasp",
+   "missed grasp",
+   "missed grasp",
+   "missed grasp",
+   "missed grasp",
+   "missed grasp",
+   "missed grasp",
+   "missed grasp",
+   "missed grasp",
+   "missed grasp",
+   "missed grasp"
+  ]
+ },
+ "pose noise x3 (9 mm, 4.5 deg)": {
+  "ppo": "38/40",
+  "imitation": "39/40",
+  "failures": [
+   "missed grasp",
+   "missed grasp"
+  ]
+ },
+ "arm weight compensation 60 to 80 %": {
+  "ppo": "40/40",
+  "imitation": "39/40",
+  "failures": []
+ },
+ "actuator gains x0.5 to 0.7": {
+  "ppo": "39/40",
+  "imitation": "40/40",
+  "failures": [
+   "slip / dropped"
+  ]
+ }
+}

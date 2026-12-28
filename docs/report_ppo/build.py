@@ -45,7 +45,6 @@ a.legend(fontsize=6.5, loc="lower right", frameon=False)
 for a in ax:
     a.set(xlabel="environment steps (millions)", ylim=(-2, 103), xlim=(0, S[-1]))
     a.title.set_fontsize(8.5)
-    a.axvline(6.72, color="#555", lw=.7, ls=":")
     t = a.secondary_xaxis("top", functions=(lambda s: np.interp(s, S, H), lambda h: np.interp(h, H, S)))
     t.set_xticks([0, 2, 4, 6, 8, 10])
     t.set_xlabel("training time (hours)", fontsize=7)

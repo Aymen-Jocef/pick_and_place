@@ -100,8 +100,8 @@ if (ROOT / "results/ppo_final_both.json").exists():
     b = J("ppo_final_both.json")["summary"]
     both = (r"\textbf{Both tasks together.} One file, \texttt{checkpoints/ppo\_both.onnx}, holds this policy and the box policy. The object identity, "
             r"which the robot reads from the tag, selects the one that acts. With this file the final test gives "
-            f"\\textbf{{{b['bottle']['success']}/100}} for the bottle and \\textbf{{{b['box']['success']}/100}} for the box. The box policy is unchanged and was trained "
-            "without the costs for gentle motion.")
+            f"\\textbf{{{b['bottle']['success']}/100}} for the bottle and \\textbf{{{b['box']['success']}/100}} for the box. Its quality is discussed in the box report: "
+            "the success rate is high, but the grasp is imprecise.")
 status = "" if has_final else (r"The policy passed fewer than 50 of 100 development episodes, so the final test episodes were \emph{not} used: they stay new for a better policy. "
                                "The numbers below are from the development episodes.")
 tex = rf"""\documentclass[10pt,a4paper]{{article}}
@@ -112,13 +112,13 @@ tex = rf"""\documentclass[10pt,a4paper]{{article}}
 \author{{Aymen}}\date{{December 2026\vspace{{-.5cm}}}}
 \begin{{document}}\maketitle
 
-\textbf{{Summary.}} This report continues the PPO study of the box with the second object: a 50\,cl bottle, picked with the left arm and the dexterous OmniHand. The policy learns from a reward only and pays for hard contact and fast motion. After {last['hours']:.1f} hours and {last['steps'] / 1e6:.1f} million steps on a laptop CPU, it places the bottle in \textbf{{{p['success']}/100}} {test} episodes; imitation reaches {il['success']}/100 on the same episodes. {status} It is about three times faster than imitation but less gentle, above all when it puts the bottle down. All results are in simulation, from one training run.
+\textbf{{Summary.}} This report continues the PPO study of the box with the second object: a 50\,cl bottle, picked with the left arm and the dexterous OmniHand. The policy learns from a reward only and pays for hard contact and fast motion. After {last['hours']:.1f} hours and {last['steps'] / 1e6:.1f} million steps on a laptop CPU, it places the bottle in \textbf{{{p['success']}/100}} {test} episodes; imitation reaches {il['success']}/100 on the same episodes. {status} It is about three times faster than imitation but less gentle, above all when it puts the bottle down. The policy was trained before the box gripper model was corrected; that gripper is on the other arm, and all tests here were repeated with the corrected model. All results are in simulation, from one training run.
 
 \begin{{figure}}[H]\centering\includegraphics[width=\linewidth]{{episode.png}}
 \caption{{One PPO episode ({'success' if ep['ok'] else 'failure: ' + ep['kind']}), at equal time intervals from the start to the end.}}\end{{figure}}
 
 \section{{Task and method}}
-The simulator, randomisation, 26 actions, 79 observations available on the robot, safety filter, success test and test episodes are those of the imitation work, unchanged. An episode is a success when the bottle is inside the tray, upright, still, and released for 0.5\,s. PPO~[1], the network sizes, the critic that sees the true state in training, and the curriculum are those of the box report. Three things are different.
+The simulator, randomisation, 26 actions, 79 observations available on the robot, safety filter, success test and test episodes are those of the imitation work, unchanged. An episode is a success when the bottle is inside the tray, upright, still, and released for 0.5\,s. PPO~[1], the network sizes, the critic that sees the true state in training, and the curriculum are those of the box report. The reward is specific to the bottle.
 
 \textbf{{Reward.}} It pays the change of a score with the same six stages and weights, rewritten for a side grasp:
 \begin{{table}}[H]\centering\small
@@ -131,7 +131,7 @@ Place; release & 1; 2 & lowered upright into the tray; hand opened and moved awa
 End of episode & +5; $-1$ & success; failure (bottle tipped over or fallen, safety stop), which also loses the score\\\bottomrule
 \end{{tabularx}}\end{{table}}
 
-\textbf{{Gentle motion.}} The box policy was successful but rough. Here the arm targets change by at most {cfg['arm_step']}\,rad per step ({30 * cfg['arm_step']:.1f}\,rad/s; the box had 1.8), and each step has a cost when the contact force is above {c['force_free']:.0f}\,N, the palm moves faster than {c['speed_free']}\,m/s, or the workspace limit of the safety filter has to act. The costs start at about a third of their strength and grow with the curriculum. The discount factor is {cfg['gamma']} instead of 0.99, which rewards speed less.
+\textbf{{Gentle motion.}} A first box policy was successful but rough. Here the arm targets change by at most {cfg['arm_step']}\,rad per step ({30 * cfg['arm_step']:.1f}\,rad/s, instead of 1.8), and each step has a cost when the contact force is above {c['force_free']:.0f}\,N, the palm moves faster than {c['speed_free']}\,m/s, or the workspace limit of the safety filter has to act. The costs start at about a third of their strength and grow with the curriculum. The discount factor is {cfg['gamma']} instead of 0.99, which rewards speed less. The current box policy uses the same settings.
 
 \textbf{{Start.}} The untrained policy keeps the arms still and the hands open, which is the rest position of the robot. No demonstration is used. The appendix lists the observation, the action, the reward formulas and all PPO parameters, and how they were chosen.
 
@@ -155,7 +155,7 @@ Largest tilt of the bottle, median & {mv(mp, 'tilt')}$^\circ$ & {mv(mi, 'tilt')}
 Highest palm speed, median & {mv(mp, 'speed', 0, 2)}\,m/s & {mv(mi, 'speed', 0, 2)}\,m/s\\\bottomrule
 \end{{tabular}}\end{{table}}
 
-For comparison, the PPO box policy, trained without the gentle-motion costs, had a median peak force of {box['force_successes_p50_p95_max'][0]:.0f}\,N and a median top speed of {box['speed_successes_p50_p95_max'][0]:.1f}\,m/s. The objects and hands are different, so this is an indication, not a controlled comparison.
+For comparison, the PPO box policy, trained with the same motion costs, has a median peak force of {box['force_successes_p50_p95_max'][0]:.0f}\,N and a median top speed of {box['speed_successes_p50_p95_max'][0]:.1f}\,m/s. The objects and hands are different, so this is an indication, not a controlled comparison.
 
 {both}
 

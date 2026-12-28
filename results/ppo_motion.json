@@ -1,52 +1,52 @@
 {
  "ppo": {
-  "success": 95,
+  "success": 97,
   "n": 100,
   "force_successes_p50_p95_max": [
-   91.8939,
-   191.2527,
-   225.1517
+   57.8248,
+   95.6119,
+   130.3541
   ],
   "tilt_successes_p50_p95_max": [
-   15.3563,
-   21.5757,
-   25.5929
+   12.6804,
+   20.3676,
+   27.0052
   ],
   "speed_successes_p50_p95_max": [
-   1.0929,
-   1.2943,
-   1.4488
+   0.698,
+   0.8083,
+   0.8647
   ],
   "change_successes_p50_p95_max": [
-   0.0257,
-   0.0269,
-   0.0274
+   0.0179,
+   0.0189,
+   0.0194
   ],
-  "clamp_left_mean": 0.62,
-  "clamp_right_mean": 41.8
+  "clamp_left_mean": 1.68,
+  "clamp_right_mean": 4.57
  },
  "imitation": {
-  "success": 95,
+  "success": 97,
   "n": 100,
   "force_successes_p50_p95_max": [
-   10.0789,
-   24.0367,
-   49.6605
+   22.2842,
+   38.2577,
+   40.6342
   ],
   "tilt_successes_p50_p95_max": [
-   1.9523,
-   10.0242,
-   14.8101
+   2.3944,
+   5.711,
+   12.5777
   ],
   "speed_successes_p50_p95_max": [
-   0.324,
-   0.5547,
-   0.6165
+   0.3243,
+   0.5318,
+   0.5564
   ],
   "change_successes_p50_p95_max": [
-   0.0093,
-   0.0116,
-   0.013
+   0.0081,
+   0.0105,
+   0.0115
   ],
   "clamp_left_mean": 0.0,
   "clamp_right_mean": 0.0

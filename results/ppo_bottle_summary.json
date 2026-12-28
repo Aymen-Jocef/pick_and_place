@@ -10,15 +10,15 @@
    "success": 100
   },
   "mean_time_s": 1.91,
-  "place_error_mm": 26.8,
+  "place_error_mm": 26.7,
   "tray_margin_mm": 25.5,
   "peak_torque_active_Nm": [
    12.4,
    10.4,
-   6.7,
-   9.2,
-   8.1,
-   2.6,
+   6.6,
+   9.1,
+   7.9,
+   2.5,
    2.5
   ],
   "max_payload_kg": 0.531,
@@ -26,38 +26,39 @@
   "safety_stops": 0,
   "velocity_clamps_per_episode": 0.0,
   "workspace_clamps": 0,
-  "tag_visible": 0.94,
-  "inference_ms": 0.222
+  "tag_visible": 0.941,
+  "inference_ms": 0.214
  },
  "imitation": {
-  "success": 100,
+  "success": 99,
   "n": 100,
   "ci95": [
-   0.963,
-   1.0
+   0.946,
+   0.998
   ],
   "outcomes": {
-   "success": 100
+   "success": 99,
+   "timeout (still in hand)": 1
   },
   "mean_time_s": 6.19,
-  "place_error_mm": 22.6,
-  "tray_margin_mm": 25.5,
+  "place_error_mm": 22.2,
+  "tray_margin_mm": 25.9,
   "peak_torque_active_Nm": [
-   10.5,
+   10.3,
    6.1,
-   5.1,
+   5.2,
    6.9,
-   4.9,
+   4.5,
    1.5,
    1.7
   ],
   "max_payload_kg": 0.531,
   "max_reach_m": 0.505,
   "safety_stops": 0,
-  "velocity_clamps_per_episode": 11.8,
+  "velocity_clamps_per_episode": 12.0,
   "workspace_clamps": 0,
-  "tag_visible": 0.851,
-  "inference_ms": 2.105
+  "tag_visible": 0.852,
+  "inference_ms": 1.866
  },
  "ppo_steps": 29818880,
  "ppo_hours": 10.0012,

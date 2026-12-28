@@ -6,7 +6,7 @@
  },
  "camera error x2 (10 mm, 2 deg)": {
   "ppo": "40/40",
-  "imitation": "40/40",
+  "imitation": "39/40",
   "failures": []
  },
  "camera error x4 (20 mm, 4 deg)": {
@@ -30,7 +30,7 @@
  },
  "pose noise x3 (9 mm, 4.5 deg)": {
   "ppo": "40/40",
-  "imitation": "40/40",
+  "imitation": "39/40",
   "failures": []
  },
  "arm weight compensation 60 to 80 %": {
