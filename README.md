@@ -35,7 +35,11 @@ make view
 make view ARGS="--object bottle"               # one object only: bottle or box
 make view ARGS="--object box --speed 0.5"      # slow motion
 make view ARGS="--object box --seed 2100000"   # one episode of the final test, repeated
+make view ARGS="--object box --pos 5 -4 --turn 20"   # choose where the object starts
 ```
+`--pos X Y` is in cm from the usual place: X away from the robot, Y to the robot's left. `--turn` is in degrees, for the box. Trained range: 6 cm and
+30 degrees. Without these options the start is random in every episode. Up to about 8 cm usually works; farther away the robot fails more often
+(`results/ppo_placement.json`).
 
 **4. Check the results**
 ```bash

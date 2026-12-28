@@ -102,6 +102,8 @@ Actuator gains $\times0.5$ to $0.7$ & 39 & 40\\\bottomrule
 \end{tabular}\end{table}
 Only the low friction gives a clear difference. It fits the turned grip: pressing near an edge holds only as long as friction is high enough.
 
+\textbf{Starting position.} The box starts in a random place, up to 6\,cm from the centre of its area. Farther away PPO succeeds in 40/46 episodes at 6 to 8\,cm, 52/71 at 8 to 10\,cm and 28/61 at 10 to 12\,cm (imitation: 45/46, 53/71 and 34/61).
+
 \textbf{Failure analysis.} I replayed the two failures of the final test and the three of the development test. In four of them the box tips while it is being gripped or first lifted. In the fifth it is dropped on the tray edge and tipped by a second attempt. All five have a friction above 1.1, close to the upper limit of 1.2: 5 failures in 37 such episodes, against 0 in the other 163. A possible reason is that a finger which touches the box at an angle drags it instead of sliding into place; I did not test this.
 
 \section{Conclusion}
