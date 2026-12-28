@@ -115,7 +115,7 @@ Only the low friction gives a clear difference. It fits the turned grip: pressin
 
 \textbf{Next steps.} (1) Pay the points for the tray only if the box was held straight, and include low friction in the training. (2) Continue episodes after the success, with a reward for moving away. (3) Repeat with other seeds. (4) Start PPO from the imitation policy, which could keep its calm motion and correct its last failures.
 
-\textbf{Reproduce.} \texttt{scripts/ppo\_pipeline.sh} trains, exports and evaluates; \texttt{scripts/ppo\_motion.py}, \texttt{ppo\_analysis.py} and \texttt{ppo\_stress.py} (with the argument \texttt{box}) measure the motion, the grip and the harder conditions. Details are in \texttt{docs/ppo.md}. The code was written with the help of an AI assistant (Claude Code).
+\textbf{Reproduce.} \texttt{scripts/ppo\_pipeline.sh} trains, exports and evaluates; the motion, the grip and the harder conditions are measured by \texttt{ppo\_motion.py}, \texttt{ppo\_analysis.py} and \texttt{ppo\_stress.py} in the same folder, with the argument \texttt{box}. Details are in \texttt{docs/ppo.md}. The code was written with the help of an AI assistant (Claude Code).
 
 {\small\sloppy\textbf{References.} [1] Schulman et al., \emph{Proximal Policy Optimization Algorithms}, arXiv:1707.06347. [2] Ng, Harada and Russell, \emph{Policy Invariance under Reward Transformations}, ICML 1999.\par}
 \input{../ppo_settings}
